@@ -744,7 +744,7 @@ const DISEASES = [
     note:'접촉주의. 치료실 조건부 치료 우선. 한 칩에 묶인 동일 접촉주의 원칙(MRSA·MRPA·MRAB, CRPA = MRPA).'},
   {id:'vre', short:'VRE', aliases:['VRE','반코마이신'], label:'VRE', precaution:'contact_mdro',
     base:'CONDITIONAL_ALT_WARD',
-    note:'접촉주의·다제내성균. RH 입원: PT·OT·ST·SW 모두 독립 치료실 가능(PT는 111병동재활치료실 우선, 운동치료실은 기능 수준에 따라 문의·컨펌 후). 타과 입원: PT만 병실(침상) 치료, 작업·연하·언어 미시행. 외래: 별도 확인 필요.'},
+    note:'접촉주의·다제내성균. RH 입원: PT·OT·ST·SW 모두 독립 치료실 가능(PT는 111병동재활치료실 우선, 운동치료실은 기능 수준에 따라 문의·컨펌 후). 타과 입원: PT는 병실(침상) 치료, 작업·연하·언어는 치료실의 독립된 공간. 외래: 치료실 치료.'},
   {id:'cre', short:'CRE', aliases:['CRE','CPE','카바페넴'], label:'CRE(CPE)', precaution:'contact_mdro',
     base:'WARD_ONLY_CRE',
     special:true,
@@ -863,8 +863,8 @@ function decideOne(d, part){
       result = pid==='pt'
         ? {status:'WARD_ONLY', title:'병실PT만 가능 (VRE · 타과 입원)',
            desc:'타과 입원 VRE 환자는 물리치료사가 환자 병실(침상)로 직접 방문하는 병실PT만 시행합니다. 치료실 이송은 하지 않습니다.'}
-        : {status:'HOLD', title:'치료 미시행 (VRE · 타과 입원)',
-           desc:'타과 입원 VRE 환자는 현재 원칙상 이 파트에서 치료를 시행하지 않습니다(확인 전 원칙). 격리해제를 기다리는 보류가 아니라 구조적 미수용입니다. 필요 시 담당의·감염관리팀과 확인합니다.'};
+        : {status:'CONDITIONAL', title:'치료실 치료 조건부 가능 (VRE · 타과 입원)',
+           desc:'타과 입원 VRE 환자는 작업·연하·언어치료를 치료실의 독립된 공간에서 시행합니다(물리치료는 병실PT).'};
     }else{
       result = {status:'HOLD', title:'입원 구분 확인 필요 (VRE)',
         desc:'VRE는 RH 입원/타과 입원에 따라 치료 장소가 다릅니다. 입원 구분을 먼저 확인하세요.'};
@@ -939,11 +939,14 @@ function decideOne(d, part){
       loc.push('다른 환자와 치료시간·동선을 분리하고, 치료 후 접촉면·장비를 소독합니다.');
     }else if(state.admit==='other'){
       if(pid==='pt') loc.push('환자 병실(침상)로 직접 방문해 병실PT로 진행합니다. 치료실 이송은 하지 않습니다.');
-      else loc.push('타과 입원 VRE는 이 파트에서 미시행입니다(확인 전 원칙 · 격리해제 대기 보류 아님).');
+      else{
+        if(part) loc.push(`${part.label}는 독립된 치료공간에서 치료실 치료가 가능합니다(VRE · 타과 입원).`);
+        loc.push('다른 환자와 치료시간·동선을 분리하고, 치료 후 접촉면·장비를 소독합니다.');
+      }
     }else{
       loc.push('입원 구분(RH/타과)을 먼저 확인합니다.');
     }
-    loc.push('외래 VRE는 별도 확인이 필요합니다.');
+    loc.push('외래 VRE는 치료실에서 치료합니다.');
   }else if(result.status==='WARD_ONLY'){
     if(hasWard){
       if(d.id==='covid'){
@@ -1023,8 +1026,6 @@ function decideForPart(diseases, part){
   const sn = d=>d.short||d.label;
   const worstRs = perDisease.filter(r=>r.status===worst.status);
   const worstDiseases = worstRs.map(r=>sn(r.disease));
-  const vreOtherHold = worst.status==='HOLD' && state.admit==='other' && worstRs.some(r=>r.disease.id==='vre');
-  const coHold = vreOtherHold && worstRs.some(r=>r.disease.id!=='vre');
 
   const multi = diseases.length > 1;
 
@@ -1034,13 +1035,12 @@ function decideForPart(diseases, part){
   let hasCommon = false;
   /* v1.74: 전체가 보류·미시행이면 다른 질환의 보호자 보호구·이동 문장도 제외 */
   const skipLine = line=> worst.status==='HOLD' && (line.indexOf('보호자·간병인·이송요원')>-1 || line.indexOf('환자 이동은')===0 || line.includes(COMMON));
-  perDisease.forEach(r=>{
+  /* v2.3: 타과 VRE의 「치료실 치료 가능」 안내가 더 제한적인 질환(결핵·COVID 등)의 결과에 섞이지 않게 함 */
+  perDisease.filter(r=>!(r.disease.id==='vre' && STATUS_PRIORITY[r.status] < STATUS_PRIORITY[worst.status])).forEach(r=>{
     r.location.forEach(line=>{
       if(skipLine(line)) return;
       /* v1.73: 공통 보호구 문장은 한 번만 */
       if(line.includes(COMMON)){ hasCommon = true; line = line.replace(COMMON,'').trim(); if(!line) return; }
-      /* v1.73: 타과 VRE + 다른 보류 질환 → 「보류 아님」 표현 제거 */
-      if(coHold && line.indexOf('격리해제 대기 보류 아님')>-1) line = '타과 입원 VRE는 이 파트에서 미시행입니다.';
       if(!locSet.includes(line)) locSet.push(line);
     });
   });
@@ -1048,9 +1048,7 @@ function decideForPart(diseases, part){
   if(multi){
     locSet.unshift(`선택한 질환(${diseases.map(sn).join(', ')}) 중 가장 제한적인 기준(${worstDiseases.join(', ')})을 전체 치료 기준으로 적용합니다.`);
   }
-  let title = worst.title;
-  /* v1.75: 보류+미시행 한 제목 혼용 금지 — 제목은 보류(타 질환 기준), VRE 타과 미시행은 장소 안내에서 별도 */
-  if(coHold) title = `치료 보류 (${worstRs.filter(r=>r.disease.id!=='vre').map(r=>sn(r.disease)).join(' · ')})`;
+  const title = worst.title;
 
   return {
     status: worst.status,
@@ -1062,7 +1060,7 @@ function decideForPart(diseases, part){
 
 // 질환의 기본 등급만 간단히 산출 (파트 무관 — 병동 요약용, 세부 치료실 배정 로직 없이 참고 수준)
 function baseStatusOf(d){
-  if(d.id==='vre') return state.admit==='rh' ? 'CONDITIONAL' : (state.admit==='other' ? 'WARD_ONLY' : 'HOLD');
+  if(d.id==='vre') return state.admit ? 'CONDITIONAL' : 'HOLD';
   if(d.base.indexOf('HOLD')===0) return 'HOLD';
   if(d.base.indexOf('WARD_ONLY')===0) return 'WARD_ONLY';
   return 'CONDITIONAL';
@@ -1236,7 +1234,7 @@ function progressHTML(){
   return html;
 }
 
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 
 function headerHTML(){
   return `
@@ -1560,7 +1558,7 @@ function buildConditions(diseases, role, decision){
   ];
   const extras = [];
   if(ids.some(i=>i==='mrsa'||i==='cdiff')) extras.push('접촉주의 환자는 위 공통 조건을 충족할 때 치료실 조건부 치료를 시행할 수 있다.');
-  if(ids.includes('vre')) extras.push((state.admit==='other'?'VRE(타과 입원): PT만 병실(침상) 치료, 작업·연하·언어 미시행.':'VRE(RH 입원): PT는 111병동재활치료실 우선, 운동치료실은 문의·컨펌 후. OT·ST·SW는 독립 치료실.')+' 외래: 별도 확인 필요.');
+  if(ids.includes('vre')) extras.push((state.admit==='other'?'VRE(타과 입원): PT는 병실(침상) 치료, 작업·연하·언어는 치료실의 독립된 공간.':'VRE(RH 입원): PT는 111병동재활치료실 우선, 운동치료실은 문의·컨펌 후. OT·ST·SW는 독립 치료실.')+' 외래: 치료실 치료.');
   if(ids.includes('flu')) extras.push('Influenza: 현재 격리상태 확인(격리기간 증상 발현 후 5일). 격리 중 병실PT 우선 검토, 발열·증상 심하면 보류. 해제 후 마스크 유지 가능 시 치료실 조건부 검토.');
   if(ids.includes('rota_noro')) extras.push('로타·노로: 손위생은 가급적 물과 비누(노로는 알코올 효과 낮을 수 있음), 접촉면·장비 소독.');
   if(ids.includes('cdiff')) extras.push('C. difficile: 손위생은 가급적 물과 비누, 아포 유효 소독제(1:10 락스·바이오스팟·엔지셉트플러스와입스 등)로 접촉면·장비 소독.');
@@ -1620,7 +1618,7 @@ const NURSE_REASON = {
   scabies:'옴 접촉주의 — 격리기간 병실PT 우선. 치료 시작 24시간 후 치료실 재개 검토. 음성검사 불필요. 가피성 옴은 의사 판단',
   unknown_fever:'원인·격리 필요성 미확인 — 담당의 확인 전 보류',
   other:'질환·전파경로 미특정 — 담당의·감염관리팀 확인 전 보류',
-  vre:(state.admit==='other'?'VRE 접촉주의 · 타과 입원 — 병실PT만(작업·연하·언어 미시행). 외래는 별도 확인':'VRE 접촉주의 · RH 입원 — 치료실 이송 가능(PT 111 우선). 외래는 별도 확인'),
+  vre:(state.admit==='other'?'VRE 접촉주의 · 타과 입원 — PT는 병실PT, 작업·연하·언어는 치료실(독립 공간). 외래는 치료실':'VRE 접촉주의 · RH 입원 — 치료실 이송 가능(PT 111 우선). 외래는 치료실'),
   flu:'독감 비말주의 — 현재 격리상태 확인(증상 발현 후 5일). 격리 중 병실PT 우선, 발열·증상 심하면 보류, 해제·마스크 가능 시 치료실 조건부',
   mrsa:'접촉주의',
   cdiff:'CDI 접촉주의(아포)',
@@ -1644,7 +1642,7 @@ function precIconHTML(tag){
   return icons.length?`<span class="tag prec-icon" title="${tag}" aria-label="${tag}">${icons.join(' ')}</span>`:'';
 }
 function nurseReason(d){
-  if(d.id==='vre') return state.admit==='other'?'VRE 접촉주의 · 타과 입원 — 병실PT만(작업·연하·언어 미시행). 외래는 별도 확인':state.admit==='rh'?'VRE 접촉주의 · RH 입원 — 치료실 이송 가능(PT 111 우선). 외래는 별도 확인':'VRE 접촉주의 — RH/타과 입원 구분 필요. 외래는 별도 확인';
+  if(d.id==='vre') return state.admit==='other'?'VRE 접촉주의 · 타과 입원 — PT는 병실PT, 작업·연하·언어는 치료실(독립 공간). 외래는 치료실':state.admit==='rh'?'VRE 접촉주의 · RH 입원 — 치료실 이송 가능(PT 111 우선). 외래는 치료실':'VRE 접촉주의 — RH/타과 입원 구분 필요. 외래는 치료실';
   return NURSE_REASON[d.id]||d.label;
 }
 const NURSE_VERDICT = {
@@ -1661,7 +1659,7 @@ function nurseCondLines(ids){
   if(ids.includes('rsv')) L.push('RSV: 마스크는 표준주의. 호흡재활·기침 유발 치료는 Facial mask');
   if(ids.some(i=>['flu','covid','other_droplet'].includes(i))) L.push('이동 중 환자 마스크 착용 · 마스크 벗는 과제(연하 등)는 독립 공간에서 진행');
   if(ids.includes('cdiff')||ids.includes('rota_noro')) L.push((ids.includes('cdiff')?'CDI':'로타·노로')+': 치료실은 물·비누 손위생과 접촉면·장비 소독으로 운영');
-  if(ids.includes('vre')) L.push(state.admit==='other'?'VRE(타과 입원): 병실PT만 · 작업·연하·언어 미시행':'VRE(RH 입원): PT 111 우선(운동치료실 문의·컨펌) · OT·ST·SW 독립 치료실');
+  if(ids.includes('vre')) L.push(state.admit==='other'?'VRE(타과 입원): PT는 병실PT · 작업·연하·언어는 치료실(독립 공간)':'VRE(RH 입원): PT 111 우선(운동치료실 문의·컨펌) · OT·ST·SW 독립 치료실');
   L.push('다른 환자와 시간·공간 분리(가급적 마지막 시간대), 치료 후 소독은 치료실에서 진행');
   return L.slice(0,4);
 }
@@ -1670,17 +1668,17 @@ function nurseScenarioHTML(decision, ids){
   // v1.62/v1.64: VRE·WARD_ONLY는 병실PT를 위 · 치료실을 아래
   const s = decision.status;
   const isVre = false; // v1.66: VRE는 입원 구분으로 일반 판정 경로 사용
-  const vreOther = s==='WARD_ONLY' && ids.includes('vre') && state.admit==='other';
+  const vreOther = s==='CONDITIONAL' && ids.includes('vre') && state.admit==='other';
   const roomOk = s==='CONDITIONAL';
   const wardOk = s!=='HOLD';
   const roomNote = isVre ? 'RH환자만 치료실 이송 가능'
-    : roomOk ? '가능'
-    : (ids.includes('cre')?'CRE 입원 — 병실PT만 검토 · 외래는 별도 확인':vreOther?'타과 입원 VRE — 치료실 이송 불가':s==='WARD_ONLY'?'현재 기준 보내지 않음':'확인 전 보류');
+    : roomOk ? (vreOther?'작업·연하·언어만 이송 · PT는 치료실 이송 안 함':'가능')
+    : (ids.includes('cre')?'CRE 입원 — 병실PT만 검토 · 외래는 별도 확인':s==='WARD_ONLY'?'현재 기준 보내지 않음':'확인 전 보류');
   const wardNote = !wardOk ? '확인 전 보류'
-    : (isVre || s==='WARD_ONLY') ? '이 경로로 진행 · 작업·연하·언어 불가' : '필요 시 대안';
+    : (isVre || s==='WARD_ONLY') ? '이 경로로 진행 · 작업·연하·언어 불가' : vreOther ? 'PT는 이 경로로 진행' : '필요 시 대안';
   const roomPill = isVre ? '제한사항' : (roomOk?'이송 가능':(s==='HOLD'?'보류':'불가'));
   const roomPillCls = isVre ? 'pill-conditional' : (roomOk?'pill-conditional':'pill-hold');
-  const wardPill = isVre ? '이용 가능' : (wardOk?(s==='WARD_ONLY'?'가능':'대안'):'보류');
+  const wardPill = isVre ? '이용 가능' : (wardOk?((s==='WARD_ONLY'||vreOther)?'가능':'대안'):'보류');
   const roomBlock = `<div class="scenario ${roomOk?'':'scenario-off'}"><div class="sc-head">🚶 치료실 <span class="status-pill ${roomPillCls}">${roomPill}</span></div><p class="hint" style="margin:0;">${roomNote}</p></div>`;
   const wardBlock = `<div class="scenario ${wardOk?'':'scenario-off'}"><div class="sc-head">🛏 병실PT <span class="status-pill ${wardOk?'pill-ward':'pill-hold'}">${wardPill}</span></div><p class="hint" style="margin:0;">${wardNote}</p></div>`;
   const wardFirst = isVre || s==='WARD_ONLY';
@@ -1708,8 +1706,8 @@ function nurseResultHTML(decision, diseases, diseaseLabel, tbBanner, cdiffBanner
   const branch = symCond ? `<div class="amber-note" style="${tipColor}">⚠ 현재 격리상태 확인(증상 발현 후 5일). 격리 중 병실PT 우선, 발열·증상 심하면 보류. 해제·마스크 유지 시 치료실 조건부</div>` : '';
   let vreTip = '';
   if(ids.includes('vre')){
-    if(decision.status==='CONDITIONAL' && state.admit==='rh') vreTip = `<div class="amber-note" style="${tipColor}">RH 입원 · PT 111 우선(운동치료실 문의·컨펌) · OT·ST·SW 독립 치료실 · 외래는 별도 확인</div>`;
-    else if(decision.status==='WARD_ONLY' && state.admit==='other') vreTip = `<div class="amber-note" style="margin-top:6px;color:#fff;font-weight:600;opacity:.95;">타과 입원 · OT·ST·SW 미시행 · 외래는 별도 확인</div>`;
+    if(decision.status==='CONDITIONAL' && state.admit==='rh') vreTip = `<div class="amber-note" style="${tipColor}">RH 입원 · PT 111 우선(운동치료실 문의·컨펌) · OT·ST·SW 독립 치료실 · 외래는 치료실</div>`;
+    else if(decision.status==='CONDITIONAL' && state.admit==='other') vreTip = `<div class="amber-note" style="${tipColor}">타과 입원 · PT는 병실PT(치료실 이송 안 함) · OT·ST·SW 치료실 독립 공간 · 외래는 치료실</div>`;
   }
   let driver = '';
   if(diseases.length>1 && decision.status!=='CONDITIONAL'){
@@ -1754,7 +1752,7 @@ function companionFoldHTML(lines){
 function therapySummaryHTML(decision){
   const s = decision.status;
   const title = decision.title||'';
-  const verdict = s==='CONDITIONAL'?'치료 가능(조건 확인)':s==='WARD_ONLY'?(title.indexOf('우선')>-1?'병실PT 우선':title.indexOf('검토')>-1?'병실PT만 검토':'병실PT만'):((title.indexOf('미시행')>-1 || (state.admit==='other'&&state.diseases.includes('vre')))?'미시행':'보류');
+  const verdict = s==='CONDITIONAL'?'치료 가능(조건 확인)':s==='WARD_ONLY'?(title.indexOf('우선')>-1?'병실PT 우선':title.indexOf('검토')>-1?'병실PT만 검토':'병실PT만'):((title.indexOf('미시행')>-1)?'미시행':'보류');
   const place = s==='CONDITIONAL'?'치료실':s==='WARD_ONLY'?'환자 병실(침상)':'치료하지 않음 — 담당의 확인';
   const ppe = s==='HOLD'?'치료 보류(재개 시 확인)':(decision.ppeTag||'표준주의');
   return `<div class="card summary3" style="padding:10px 12px;">
@@ -1816,8 +1814,7 @@ function renderResult(){
   if(decision.role==='doctor'){
     const meta = STATUS_META[decision.status];
     const vreOtherDoc = diseases.some(d=>d.id==='vre') && state.admit==='other';
-    /* v1.73: 타과 VRE면 파트 라벨도 「미시행」으로 통일 */
-    const PLACE = {CONDITIONAL:'치료실 처방 가능', WARD_ONLY:'병실PT 처방', HOLD:vreOtherDoc?'미시행':'처방 보류'};
+    const PLACE = {CONDITIONAL:'치료실 처방 가능', WARD_ONLY:'병실PT 처방', HOLD:'처방 보류'};
     const docSym = diseases.some(d=>d.base==='CONDITIONAL_SYMPTOM');
     const short = p=>p.label.split('(')[0].trim()==='연하치료'?'연하치료':p.label.split('(')[0].trim();
     const grid = decision.perPart.map(({part,result})=>{
@@ -1838,17 +1835,17 @@ function renderResult(){
     /* v1.65: PT 병실 가능 + 타파트 보류면 「보류」 배너 대신 병실PT만 톤으로 표시 */
     const wardHoldMix = groups.WARD_ONLY.length>0 && groups.HOLD.length>0 && groups.CONDITIONAL.length===0;
     let banner = doctorBannerCopy(decision.status);
-    /* v1.75: 「보류·미시행」 혼용 라벨 분리 — 타과 VRE 단독이면 미시행, 그 외 보류 */
+    /* v2.3: 타과 VRE는 더 이상 HOLD가 아니므로 보류 배너만 남김 */
     if(decision.status==='HOLD'){
-      banner = (vreOtherDoc && diseases.length===1)
-        ? {title:'미시행 — 시행하지 않는 파트 있음', desc:'타과 입원 VRE로 이 파트에서 시행하지 않는 항목이 있습니다. 아래 파트별 상태를 확인한 뒤 처방하세요.'}
-        : {title:'보류 — 확인 전 보류 파트 있음', desc:'확인 전 보류인 항목이 있습니다. 아래 파트별 상태를 확인한 뒤 처방하세요.'};
+      banner = {title:'보류 — 확인 전 보류 파트 있음', desc:'확인 전 보류인 항목이 있습니다. 아래 파트별 상태를 확인한 뒤 처방하세요.'};
     }
     let bannerCls = meta.cls;
-    if(wardHoldMix && vreOtherDoc){
+    /* v2.3: 타과 입원 VRE — PT 병실PT, 작업·연하·언어 치료실 (결과물2 2026.11.24 8장) */
+    const wardCondMix = groups.WARD_ONLY.length>0 && groups.CONDITIONAL.length>0 && groups.HOLD.length===0;
+    if(wardCondMix && vreOtherDoc){
       banner = {
-        title:'병실PT만 처방 가능 · 작업·연하·언어 미시행(타과 입원 VRE)',
-        desc:'물리치료는 병실PT만 가능합니다. 작업·연하·언어는 타과 입원 VRE로 미시행입니다(격리해제 대기 보류 아님). 아래 파트별 상태를 확인한 뒤 처방하세요.'
+        title:'물리치료 병실PT · 작업·연하·언어 치료실 (타과 입원 VRE)',
+        desc:'물리치료는 병실PT로 시행하고, 작업·연하·언어는 치료실의 독립된 공간에서 시행합니다. 외래 VRE는 치료실 치료입니다. 아래 파트별 상태를 확인한 뒤 처방하세요.'
       };
       bannerCls = 'banner-ward';
     } else if(wardHoldMix && diseases.some(d=>d.id==='cre')){
@@ -1867,7 +1864,7 @@ function renderResult(){
     const memoBits = [];
     if(groups.CONDITIONAL.length) memoBits.push(`${groups.CONDITIONAL.join('·')} 치료실`);
     if(groups.WARD_ONLY.length) memoBits.push(`${groups.WARD_ONLY.join('·')} 병실PT`);
-    if(groups.HOLD.length) memoBits.push(`${groups.HOLD.join('·')} ${vreOtherDoc?'미시행(타과 입원 VRE)':(diseases.length===1 && diseases[0].id==='cre')?'미시행':'보류'}`);
+    if(groups.HOLD.length) memoBits.push(`${groups.HOLD.join('·')} ${(diseases.length===1 && diseases[0].id==='cre')?'미시행':'보류'}`);
     const memo = `[감염] ${diseaseLabel} (${decision.ppeTag}) — ${memoBits.join(', ')}. EMR Alert·격리상태 확인 후 진행 부탁드립니다.`;
     if(state.expandedTreat.docPpe===undefined) state.expandedTreat.docPpe = false;
     const ppeOpen = !!state.expandedTreat.docPpe;
@@ -1883,7 +1880,7 @@ function renderResult(){
       <div class="desc dz-line" style="opacity:.95;font-weight:600;">${diseaseLabel}</div>
       <div class="rx-grid">${grid}</div>
       ${groups.HOLD.length ? holdInfoHTML() : ''}
-      ${decision.perPart.some(({part,result})=>!part.ward && result.status!=='CONDITIONAL') ? (vreOtherDoc ? '<div class="rx-note">작업·연하·언어 미시행(타과 입원 VRE)</div>' : (diseases.length===1 && diseases[0].id==='cre') ? '<div class="rx-note">작업·연하·언어 미시행(CRE)</div>' : '<div class="rx-note">작업·연하·언어는 병실 미운영(병실PT만) — 치료실 불가 시 해당 파트는 보류</div>') : ''}
+      ${decision.perPart.some(({part,result})=>!part.ward && result.status!=='CONDITIONAL') ? ((diseases.length===1 && diseases[0].id==='cre') ? '<div class="rx-note">작업·연하·언어 미시행(CRE)</div>' : '<div class="rx-note">작업·연하·언어는 병실 미운영(병실PT만) — 치료실 불가 시 해당 파트는 보류</div>') : ''}
     </div>
 
     <div class="card">
@@ -2257,5 +2254,6 @@ if('serviceWorker' in navigator){
 </html>
 
 
+<!-- 2.3: 결과물2 최종본(2026.11.24) 8장 표에 맞춤 — VRE 타과 입원 OT·ST·SW 치료실(독립 공간), 외래 VRE 치료실 치료. 판정 외 문구 변경 없음. -->
 <!-- 2.2: 서비스워커가 같은 주소의 다른 앱 캐시를 지우던 오류 수정(이 앱 캐시만 정리). 판정·문구 변경 없음. -->
 <!-- 2.1: RSV precaution contact (표준주의 마스크, 호흡재활·기침 유발은 Facial mask). 옴·독감·COVID·결핵·CRE 문구를 결과물2에 맞춤. -->
