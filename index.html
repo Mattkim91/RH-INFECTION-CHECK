@@ -624,6 +624,30 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Segoe UI","Malgun Gothic",Roboto,sans-serif;letter-spacing:-.01em;background:var(--bg);}
 header.top{background:radial-gradient(120% 140% at 100% 0%,#1C5A8C 0%,rgba(28,90,140,0) 55%),linear-gradient(160deg,#0B2540 0%,#12385E 100%);padding:20px 20px 16px;box-shadow:0 8px 24px rgba(11,37,64,.22);border-radius:0 0 22px 22px;}
 header.top .version-badge{top:12px;right:14px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.18);}
+/* v2.6: 버전 버튼 + 설정 창 */
+header.top button.version-badge{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;font-weight:700;letter-spacing:.03em;cursor:pointer;min-height:30px;padding:4px 10px;}
+header.top button.version-badge:hover{background:rgba(255,255,255,.22);}
+header.top button.version-badge:focus-visible{outline:2px solid var(--mint);outline-offset:2px;}
+html.fs-large #app{zoom:1.15;}
+#settingsModal{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;}
+#settingsModal .set-box{background:#fff;border-radius:16px;max-width:420px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.3);color:var(--ink);}
+#settingsModal .set-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+#settingsModal h2{margin:0;font-size:1.25rem;color:#0F172A;}
+#settingsModal .set-x{border:0;background:#F1F5F9;color:#334155;border-radius:10px;width:40px;height:40px;font-size:1rem;cursor:pointer;}
+#settingsModal section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;}
+#settingsModal h3{margin:0 0 8px;font-size:1rem;color:var(--navy);}
+#settingsModal .set-log,#settingsModal .set-info{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5;}
+#settingsModal .set-log>li+li{margin-top:10px;}
+#settingsModal .set-log ul{margin:4px 0 0;padding-left:18px;color:#334155;}
+#settingsModal .set-ver span{color:var(--sub);font-size:13px;margin-left:4px;}
+#settingsModal .set-ver .set-rule{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#FEE2E2;color:#B91C1C;font-size:12px;font-weight:700;}
+#settingsModal .set-info li{padding:3px 0;color:#334155;}
+#settingsModal .set-p{margin:0 0 8px;font-size:14px;}
+#settingsModal .set-hint{margin:6px 0 0;font-size:12.5px;color:var(--sub);}
+#settingsModal .set-btn{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--navy);color:#fff;font-size:1rem;font-weight:700;cursor:pointer;}
+#settingsModal .set-segs{display:flex;gap:8px;}
+#settingsModal .set-seg{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:1rem;font-weight:700;cursor:pointer;}
+#settingsModal .set-seg.on{background:var(--teal);border-color:var(--teal);color:#fff;}
 header.top .eyebrow{color:var(--mint);font-size:12.5px;}
 header.top h1{font-size:23px;letter-spacing:-.02em;}
 .progress .seg{height:5px;background:rgba(255,255,255,.16);}
@@ -1248,6 +1272,7 @@ function statusPillHTML(status){
    렌더링
    ========================================================= */
 const appEl = document.getElementById('app');
+try{ if(localStorage.getItem('qcFontSize')==='large') document.documentElement.classList.add('fs-large'); }catch(e){}
 
 function render(){
   if(state.step<=2){
@@ -1273,12 +1298,89 @@ function progressHTML(){
   return html;
 }
 
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.6';
+/* v2.6: 업데이트 내역 — 2.5부터 쌓는다. 새 버전은 맨 위에 추가. rule:true = 판정 기준이 바뀐 버전 */
+const CHANGELOG = [
+  {v:'2.6', date:'2026.11.28', rule:false, items:[
+    '오른쪽 위 버전 표시(⚙)를 누르면 설정 창이 열립니다: 업데이트 내역, 최신 버전 새로고침, 기준 문서·앱 정보, 글자 크기.',
+    '하단 기준 문서를 내부 운영참고서(2026.11.24 최종본)로 바꿨습니다.']},
+  {v:'2.5', date:'2026.11.28', rule:true, items:[
+    'COVID-19 확진 후 5일 이내, Influenza 발열 중, 옴 격리해제 전에는 병실PT를 포함해 모든 재활치료를 시행하지 않습니다(미시행).',
+    '결과를 보기 전에 COVID-19 확진 후 경과, 독감 발열 여부, 옴 격리해제 여부를 묻습니다.',
+    '미시행 설명을 「현재 상태에서는 치료하지 않음(상태가 바뀌면 재검토)」으로 바꿨습니다.']},
+];
+const GEAR_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+const REF_DOC = '재활치료실 감염성질환자의 치료 및 응대를 위한 내부 운영참고서(2026.11.24 최종본)';
+
+/* 글자 크기: 'normal' | 'large' (이 기기에만 저장) */
+function getFontSize(){ try{ return localStorage.getItem('qcFontSize')==='large'?'large':'normal'; }catch(e){ return 'normal'; } }
+function applyFontSize(v){
+  try{ localStorage.setItem('qcFontSize', v); }catch(e){}
+  document.documentElement.classList.toggle('fs-large', v==='large');
+}
+
+function settingsHTML(){
+  const fs = getFontSize();
+  const fsBtn = (v,label)=>`<button type="button" class="set-seg ${fs===v?'on':''}" data-fs="${v}" aria-pressed="${fs===v}">${label}</button>`;
+  const log = CHANGELOG.map(c=>`<li><div class="set-ver"><b>v${c.v}</b> <span>${c.date}</span>${c.rule?'<span class="set-rule">판정 기준 변경</span>':''}</div><ul>${c.items.map(i=>`<li>${i}</li>`).join('')}</ul></li>`).join('');
+  return `<div class="set-box" role="document">
+    <div class="set-head"><h2 id="settingsTitle">설정</h2><button type="button" class="set-x" data-set-close aria-label="닫기">✕</button></div>
+
+    <section><h3>업데이트 내역</h3><ul class="set-log">${log}</ul></section>
+
+    <section><h3>최신 버전</h3>
+      <p class="set-p">지금 사용 중: <b>v${APP_VERSION}</b> · <span id="setLatest">서버 확인 중…</span></p>
+      <button type="button" class="set-btn" data-set-refresh>최신 버전으로 새로고침</button>
+      <p class="set-hint">화면이 예전 내용으로 보이면 누르세요. 이 앱의 저장된 파일만 지우고 다시 불러옵니다.</p>
+    </section>
+
+    <section><h3>기준 문서 · 앱 정보</h3>
+      <ul class="set-info">
+        <li>최상위 기준: 원내 감염관리 지침(최신본 확인)</li>
+        <li>재활치료 장소: ${REF_DOC}</li>
+        <li>관리: 활명수팀 (확인: 감염관리팀)</li>
+        <li>문의: 감염관리팀 ☎ ____ · 재활치료실 ☎ ____</li>
+        <li>참고용 · 최종판단은 담당의/감염관리팀</li>
+      </ul>
+    </section>
+
+    <section><h3>글자 크기</h3>
+      <div class="set-segs">${fsBtn('normal','보통')}${fsBtn('large','크게')}</div>
+      <p class="set-hint">이 기기에만 적용됩니다.</p>
+    </section>
+  </div>`;
+}
+function openSettings(){
+  if(document.getElementById('settingsModal')) return;
+  const m=document.createElement('div');
+  m.id='settingsModal';
+  m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-labelledby','settingsTitle');
+  m.innerHTML=settingsHTML();
+  document.body.appendChild(m);
+  const close=()=>{ m.remove(); document.removeEventListener('keydown', onKey); const b=document.querySelector('header.top .version-badge'); if(b) b.focus(); };
+  const onKey=e=>{ if(e.key==='Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  m.addEventListener('click', e=>{ if(e.target===m) close(); });
+  m.querySelector('[data-set-close]').onclick=close;
+  m.querySelectorAll('[data-fs]').forEach(b=>{ b.onclick=()=>{ applyFontSize(b.dataset.fs); m.querySelectorAll('[data-fs]').forEach(x=>{ const on=x.dataset.fs===b.dataset.fs; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); }); }; });
+  m.querySelector('[data-set-refresh]').onclick=refreshToLatest;
+  m.querySelector('[data-set-close]').focus();
+  fetch('./index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{
+    const mm=h.match(/const APP_VERSION\s*=\s*'([^']+)'/); const el=document.getElementById('setLatest'); if(!el) return;
+    el.textContent = !mm ? '서버 버전을 확인하지 못했습니다' : (mm[1]===APP_VERSION ? '최신 버전입니다' : `새 버전 v${mm[1]}이 있습니다`);
+  }).catch(()=>{ const el=document.getElementById('setLatest'); if(el) el.textContent='오프라인 — 서버 버전을 확인하지 못했습니다'; });
+}
+async function refreshToLatest(){
+  // 같은 주소를 쓰는 다른 앱 캐시는 건드리지 않음 (service-worker.js CACHE_PREFIX와 같은 접두사)
+  try{ if(window.caches){ const keys=await caches.keys(); await Promise.all(keys.filter(k=>k.startsWith('rehab-infection-check-')).map(k=>caches.delete(k))); } }catch(e){}
+  try{ if(navigator.serviceWorker){ const reg=await navigator.serviceWorker.getRegistration(); if(reg) await reg.update(); } }catch(e){}
+  location.reload();
+}
 
 function headerHTML(){
   return `
   <header class="top">
-    <div class="version-badge">${APP_VERSION}</div>
+    <button type="button" class="version-badge" onclick="openSettings()" aria-label="버전 v${APP_VERSION} · 설정 열기" aria-haspopup="dialog">v${APP_VERSION} ${GEAR_SVG}</button>
     <h1>재활감염 Quick Check</h1>
     <div class="sub">치료 전 30초 감염관리 체크 · 재활치료 현장 참고용</div>
     ${progressHTML()}
@@ -1378,7 +1480,7 @@ function showPhaseModal(id){
 }
 function footLineHTML(){
   /* v1.77: 지침 메타(기준·버전·관리·점검) 하단 한 줄 */
-  return `<div class="app-badge">기준: 원내 감염관리 지침(최신본 확인) · 재활치료실 감염환자 치료·관리 세부 운영지침(2026.09.10 수정) · 앱 ${APP_VERSION} · 관리: 활명수팀(확인: 감염관리팀) · 점검: 분기 1회 · 참고용 · 최종판단은 담당의/감염관리팀<span class="offline-badge" id="offlineBadge" style="display:${(typeof navigator!=='undefined' && navigator.onLine===false)?'inline-block':'none'}">오프라인 · 마지막 앱 ${APP_VERSION}</span></div>`;
+  return `<div class="app-badge">기준: 원내 감염관리 지침(최신본 확인) · ${REF_DOC} · 앱 v${APP_VERSION} · 관리: 활명수팀(확인: 감염관리팀) · 점검: 분기 1회 · 참고용 · 최종판단은 담당의/감염관리팀<span class="offline-badge" id="offlineBadge" style="display:${(typeof navigator!=='undefined' && navigator.onLine===false)?'inline-block':'none'}">오프라인 · 마지막 앱 v${APP_VERSION}</span></div>`;
 }
 function updateOfflineBadge(){
   const b = document.getElementById('offlineBadge');
@@ -2328,6 +2430,7 @@ if('serviceWorker' in navigator){
 </html>
 
 
+<!-- 2.6: 버전 표시 v2.6 + ⚙ 설정 창(업데이트 내역·최신 버전 새로고침·기준 문서·글자 크기). 하단 기준 문서를 운영참고서 2026.11.24 최종본으로. -->
 <!-- 2.5: COVID-19 확진 5일 이내·Influenza 발열 중·옴 격리해제 전 = 병실PT 포함 미시행. 결과 전 상태 질문 창 추가(Matt 결정 2026-11-28). 미시행 안내 문구 변경. -->
 <!-- 2.4: VRSA·VISA를 VRE 칩에 포함(결과물2 최종본 8장 「VRE·VRSA·VISA」). 기타 칩에서 VRSA 제거. -->
 <!-- 2.3: 결과물2 최종본(2026.11.24) 8장 표에 맞춤 — VRE 타과 입원 OT·ST·SW 치료실(독립 공간), 외래 VRE 치료실 치료. 판정 외 문구 변경 없음. -->
