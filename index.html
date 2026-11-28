@@ -630,29 +630,28 @@ header.top button.version-badge:hover{background:rgba(255,255,255,.22);}
 header.top button.version-badge:focus-visible{outline:2px solid var(--mint);outline-offset:2px;}
 html.fs-large #app{zoom:1.15;}
 #settingsModal{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;}
-#settingsModal .set-box{background:#fff;border-radius:16px;max-width:420px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.3);color:var(--ink);}
-#settingsModal .set-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
-#settingsModal h2{margin:0;font-size:1.25rem;color:#0F172A;}
-#settingsModal .set-x{border:0;background:#F1F5F9;color:#334155;border-radius:10px;width:40px;height:40px;font-size:1rem;cursor:pointer;}
-#settingsModal section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;}
-#settingsModal h3{margin:0 0 8px;font-size:1rem;color:var(--navy);}
-#settingsModal .set-log,#settingsModal .set-info{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5;}
+#settingsModal .set-box{background:#fff;border-radius:18px;max-width:400px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 6px;box-shadow:0 10px 30px rgba(0,0,0,.3);color:var(--ink);}
+#settingsModal .set-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:6px;}
+#settingsModal h2{margin:0;font-size:1.15rem;color:#0F172A;}
+#settingsModal .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 2px;border-top:1px solid var(--line);list-style:none;}
+#settingsModal summary.set-row{cursor:pointer;}
+#settingsModal summary.set-row::-webkit-details-marker{display:none;}
+#settingsModal .set-lab{display:flex;flex-direction:column;gap:2px;font-size:15px;font-weight:700;color:var(--ink);min-width:0;}
+#settingsModal .set-lab small{font-size:12.5px;font-weight:500;color:var(--sub);}
+#settingsModal .set-pill,#settingsModal .set-x{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#F1F5F9;color:var(--navy);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+#settingsModal .set-x{width:34px;padding:0;}
+#settingsModal .set-pill.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+#settingsModal .set-pill:focus-visible,#settingsModal summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+#settingsModal .set-segs{display:inline-flex;gap:6px;flex-shrink:0;}
+#settingsModal .set-more::after{content:'▾';margin-left:4px;}
+#settingsModal details[open] .set-more::after{content:'▴';}
+#settingsModal .set-body{padding:0 2px 12px;}
+#settingsModal .set-log,#settingsModal .set-info{margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.5;}
 #settingsModal .set-log>li+li{margin-top:10px;}
 #settingsModal .set-log ul{margin:4px 0 0;padding-left:18px;color:#334155;}
-#settingsModal .set-ver span{color:var(--sub);font-size:13px;margin-left:4px;}
-#settingsModal .set-ver .set-rule{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#FEE2E2;color:#B91C1C;font-size:12px;font-weight:700;}
-#settingsModal .set-info li{padding:3px 0;color:#334155;}
-#settingsModal .set-p{margin:0 0 8px;font-size:14px;}
-#settingsModal .set-hint{margin:6px 0 0;font-size:12.5px;color:var(--sub);}
-#settingsModal .set-btn{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--navy);color:#fff;font-size:1rem;font-weight:700;cursor:pointer;}
-#settingsModal .set-segs{display:flex;gap:8px;}
-#settingsModal .set-btn-sub{display:flex;align-items:center;justify-content:center;background:#F1F5F9;color:var(--navy);list-style:none;}
-#settingsModal .set-btn-sub::-webkit-details-marker{display:none;}
-#settingsModal .set-btn-sub::after{content:'▾';margin-left:6px;}
-#settingsModal details[open] .set-btn-sub::after{content:'▴';}
-#settingsModal details[open] .set-btn-sub{margin-bottom:10px;}
-#settingsModal .set-seg{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:1rem;font-weight:700;cursor:pointer;}
-#settingsModal .set-seg.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+#settingsModal .set-ver span{color:var(--sub);font-size:12.5px;margin-left:4px;}
+#settingsModal .set-ver .set-rule{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#FEE2E2;color:#B91C1C;font-size:11.5px;font-weight:700;}
+#settingsModal .set-info li{padding:2px 0;color:#334155;}
 header.top .eyebrow{color:var(--mint);font-size:12.5px;}
 header.top h1{font-size:23px;letter-spacing:-.02em;}
 .progress .seg{height:5px;background:rgba(255,255,255,.16);}
@@ -792,7 +791,7 @@ const DISEASES = [
   {id:'covid', short:'COVID-19', aliases:['코로나','COVID','COVID19','SARS'], label:'COVID-19', precaution:'droplet',
     base:'WARD_ONLY_COVID',
     special:true,
-    note:'비말주의. 확진 후 5일 동안은 병실PT를 포함해 모든 재활치료 미시행. 5일 경과 후 상태를 확인한 뒤 치료 시작 검토(격리 중 병실PT 우선, 해제 후 마스크 유지 가능 시 치료실 조건부). 격리기간은 진료의 사례별 판단(질병기간).'},
+    note:'비말주의. 확진 후 5일 동안은 병실PT를 포함해 모든 재활치료 미시행. 5일 경과 후에는 격리상태를 확인한 뒤 치료실 치료를 조건부로 검토(마스크 유지 가능 시). 격리기간은 진료의 사례별 판단(질병기간).'},
   {id:'flu', short:'Influenza', aliases:['독감','influenza','flu'], label:'Influenza (독감 A·B형 등)', precaution:'droplet',
     base:'CONDITIONAL_SYMPTOM',
     note:'비말주의. 격리기간: 증상 발현 후 5일. 발열 중에는 병실PT를 포함해 모든 재활치료 미시행. 해열 후 격리 중 병실PT 우선, 해제 후 마스크 유지 가능 시 치료실 조건부 검토.'},
@@ -870,7 +869,7 @@ const PHASE_Q = {
 };
 function phaseBase(d){
   const p = (state.phase||{})[d.id];
-  if(d.id==='covid') return p==='early'?'NOTX_COVID':p==='late'?'WARD_ONLY_COVID':'PHASE_UNSET';
+  if(d.id==='covid') return p==='early'?'NOTX_COVID':p==='late'?'CONDITIONAL_COVID':'PHASE_UNSET';
   if(d.id==='flu') return p==='fever'?'NOTX_FLU':p==='nofever'?'CONDITIONAL_SYMPTOM':'PHASE_UNSET';
   if(d.id==='scabies') return p==='iso'?'NOTX_SCABIES':p==='released'?'CONDITIONAL_SCABIES':'PHASE_UNSET';
   return d.base;
@@ -945,6 +944,10 @@ function decideOne(d, part){
     case 'NOTX_SCABIES':
       result = {status:'HOLD', title:'치료 미시행 (옴 · 격리해제 전)',
         desc:'격리해제 전에는 병실PT를 포함해 어떤 형태로든 재활치료를 시행하지 않습니다. 옴 치료제 도포(치료 시작) 후 24시간이 지나면 격리해제되며 음성검사는 필요하지 않습니다. 가피성 옴은 의사가 감염력 소실을 판단할 때까지입니다.'};
+      break;
+    case 'CONDITIONAL_COVID':
+      result = {status:'CONDITIONAL', title:'격리상태 확인 후 치료실 조건부 검토 (COVID-19 · 확진 5일 경과)',
+        desc:'확진 후 5일이 지났습니다. 현재 격리상태를 확인한 뒤 치료실 치료를 조건부로 검토합니다. 마스크 유지가 가능해야 하며, 격리기간은 진료의 사례별 판단(질병기간)입니다.'};
       break;
     case 'CONDITIONAL_SCABIES':
       result = {status:'CONDITIONAL', title:'치료실 치료 조건부 가능 (옴 · 격리해제 후)',
@@ -1053,6 +1056,7 @@ function decideOne(d, part){
     }
   }else if(result.status==='CONDITIONAL'){
     if(d.id==='flu') loc.push('발열이 없는 상태입니다. 현재 격리상태를 먼저 확인합니다. 격리기간은 증상 발현 후 5일입니다. 격리 중에는 병실PT를 우선 검토하고, 다시 발열하면 병실PT를 포함해 치료하지 않습니다. 격리 해제 후 마스크 유지가 가능하면 치료실 치료를 조건부로 검토합니다.');
+    if(d.id==='covid') loc.push('확진 후 5일이 지났습니다. 현재 격리상태를 확인한 뒤 치료실 치료를 조건부로 검토합니다(마스크 유지 가능 시).');
     if(d.id==='scabies') loc.push('격리해제 후 치료실 치료를 검토합니다. 음성검사는 필요하지 않으며, 가피성 옴은 의사 판단입니다.');
     if(d.id==='rsv') loc.push('접촉주의(질병기간). 마스크는 표준주의에 따라 착용합니다. 병실PT·치료실 치료가 가능합니다. 호흡재활·기침 유발 치료는 Facial mask를 착용합니다. 모호하면 감염관리팀을 확인합니다.');
     if(hasWard){
@@ -1303,9 +1307,12 @@ function progressHTML(){
   return html;
 }
 
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.8';
 /* v2.6: 업데이트 내역 — 2.5부터 쌓는다. 새 버전은 맨 위에 추가. rule:true = 판정 기준이 바뀐 버전 */
 const CHANGELOG = [
+  {v:'2.8', date:'2026.11.28', rule:true, items:[
+    'COVID-19 확진 후 5일이 지나면 격리상태를 확인한 뒤 치료실 치료를 조건부로 검토합니다(병실PT 우선이 아님).',
+    '설정 창을 한 줄씩 배지 버튼으로 정리했습니다. 업데이트 내역과 기준 문서·앱 정보는 「보기」를 눌러 펼칩니다.']},
   {v:'2.7', date:'2026.11.28', rule:false, items:[
     '설정 창에 「직종 고정」을 추가했습니다. 켜 두면 앱을 열 때와 「처음부터 다시」에서 직종 선택을 건너뜁니다.',
     '설정 창: 업데이트 내역은 버튼을 눌러 펼쳐 봅니다. 문의 전화 줄을 뺐고, 관리를 「재활치료실 김형민」으로 바꿨습니다.']},
@@ -1336,46 +1343,31 @@ function setLock(on){
   try{ localStorage.setItem('qcLockOn', on?'1':'0'); if(on && state.part) localStorage.setItem('qcLockPart', state.part); }catch(e){}
 }
 function lockHint(){
-  if(!lockOn()) return '끄면 앱을 열 때마다 직종부터 고릅니다.';
+  if(!lockOn()) return '앱을 열 때 직종부터 선택';
   const id=lockedPart();
-  return id ? `고정된 직종: <b>${partLabelOf(id)}</b> · 바꾸려면 「이전」으로 가서 다른 직종을 고르세요.` : '다음에 고르는 직종으로 고정됩니다.';
+  return id ? `고정: ${partLabelOf(id)} · 「이전」에서 변경` : '다음에 고르는 직종으로 고정';
 }
 function settingsHTML(){
-  const fs = getFontSize();
-  const fsBtn = (v,label)=>`<button type="button" class="set-seg ${fs===v?'on':''}" data-fs="${v}" aria-pressed="${fs===v}">${label}</button>`;
-  const lk = lockOn();
-  const lkBtn = (v,label)=>`<button type="button" class="set-seg ${lk===v?'on':''}" data-lock="${v?1:0}" aria-pressed="${lk===v}">${label}</button>`;
+  const fs = getFontSize(), lk = lockOn();
+  const seg = (attr,v,on,label)=>`<button type="button" class="set-pill ${on?'on':''}" ${attr}="${v}" aria-pressed="${on}">${label}</button>`;
   const log = CHANGELOG.map(c=>`<li><div class="set-ver"><b>v${c.v}</b> <span>${c.date}</span>${c.rule?'<span class="set-rule">판정 기준 변경</span>':''}</div><ul>${c.items.map(i=>`<li>${i}</li>`).join('')}</ul></li>`).join('');
   return `<div class="set-box" role="document">
     <div class="set-head"><h2 id="settingsTitle">설정</h2><button type="button" class="set-x" data-set-close aria-label="닫기">✕</button></div>
-
-    <section><h3>업데이트 내역</h3><details class="set-fold"><summary class="set-btn set-btn-sub">업데이트 내역 보기</summary><ul class="set-log">${log}</ul></details></section>
-
-    <section><h3>최신 버전</h3>
-      <p class="set-p">지금 사용 중: <b>v${APP_VERSION}</b> · <span id="setLatest">서버 확인 중…</span></p>
-      <button type="button" class="set-btn" data-set-refresh>최신 버전으로 새로고침</button>
-      <p class="set-hint">화면이 예전 내용으로 보이면 누르세요. 이 앱의 저장된 파일만 지우고 다시 불러옵니다.</p>
-    </section>
-
-    <section><h3>기준 문서 · 앱 정보</h3>
-      <ul class="set-info">
+    <details><summary class="set-row"><span class="set-lab">업데이트 내역</span><span class="set-pill set-more">보기</span></summary>
+      <div class="set-body"><ul class="set-log">${log}</ul></div></details>
+    <details><summary class="set-row"><span class="set-lab">기준 문서 · 앱 정보</span><span class="set-pill set-more">보기</span></summary>
+      <div class="set-body"><ul class="set-info">
         <li>최상위 기준: 원내 감염관리 지침(최신본 확인)</li>
         <li>재활치료 장소: ${REF_DOC}</li>
         <li>관리: 재활치료실 김형민</li>
         <li>참고용 · 최종판단은 담당의/감염관리팀</li>
-      </ul>
-    </section>
-
-    <section><h3>직종 고정</h3>
-      <div class="set-segs">${lkBtn(false,'끔')}${lkBtn(true,'켬')}</div>
-      <p class="set-hint" id="setLockHint">${lockHint()}</p>
-      <p class="set-hint">켜 두면 앱을 열 때와 「처음부터 다시」에서 직종 선택을 건너뜁니다. 이 기기에만 적용됩니다.</p>
-    </section>
-
-    <section><h3>글자 크기</h3>
-      <div class="set-segs">${fsBtn('normal','보통')}${fsBtn('large','크게')}</div>
-      <p class="set-hint">이 기기에만 적용됩니다.</p>
-    </section>
+      </ul></div></details>
+    <div class="set-row"><span class="set-lab">버전<small>v${APP_VERSION} · <span id="setLatest">확인 중…</span></small></span>
+      <button type="button" class="set-pill" data-set-refresh title="이 앱의 저장된 파일만 지우고 다시 불러옵니다">새로고침</button></div>
+    <div class="set-row"><span class="set-lab">직종 고정<small id="setLockHint">${lockHint()}</small></span>
+      <span class="set-segs">${seg('data-lock',0,!lk,'끔')}${seg('data-lock',1,lk,'켬')}</span></div>
+    <div class="set-row"><span class="set-lab">글자 크기<small>이 기기에만 적용</small></span>
+      <span class="set-segs">${seg('data-fs','normal',fs==='normal','보통')}${seg('data-fs','large',fs==='large','크게')}</span></div>
   </div>`;
 }
 function openSettings(){
@@ -1396,8 +1388,8 @@ function openSettings(){
   m.querySelector('[data-set-close]').focus();
   fetch('./index.html',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{
     const mm=h.match(/const APP_VERSION\s*=\s*'([^']+)'/); const el=document.getElementById('setLatest'); if(!el) return;
-    el.textContent = !mm ? '서버 버전을 확인하지 못했습니다' : (mm[1]===APP_VERSION ? '최신 버전입니다' : `새 버전 v${mm[1]}이 있습니다`);
-  }).catch(()=>{ const el=document.getElementById('setLatest'); if(el) el.textContent='오프라인 — 서버 버전을 확인하지 못했습니다'; });
+    el.textContent = !mm ? '확인 실패' : (mm[1]===APP_VERSION ? '최신' : `새 버전 v${mm[1]} 있음`);
+  }).catch(()=>{ const el=document.getElementById('setLatest'); if(el) el.textContent='오프라인'; });
 }
 async function refreshToLatest(){
   // 같은 주소를 쓰는 다른 앱 캐시는 건드리지 않음 (service-worker.js CACHE_PREFIX와 같은 접두사)
@@ -1754,7 +1746,7 @@ function buildConditions(diseases, role, decision){
   if(ids.includes('flu')) extras.push('Influenza: 발열 중에는 병실PT 포함 미시행. 해열 후 현재 격리상태 확인(격리기간 증상 발현 후 5일), 격리 중 병실PT 우선 검토, 해제 후 마스크 유지 가능 시 치료실 조건부 검토.');
   if(ids.includes('rota_noro')) extras.push('로타·노로: 손위생은 가급적 물과 비누(노로는 알코올 효과 낮을 수 있음), 접촉면·장비 소독.');
   if(ids.includes('cdiff')) extras.push('C. difficile: 손위생은 가급적 물과 비누, 아포 유효 소독제(1:10 락스·바이오스팟·엔지셉트플러스와입스 등)로 접촉면·장비 소독.');
-  if(ids.includes('covid')) extras.push('COVID-19: 확진 후 5일 이내는 병실PT 포함 미시행. 5일 경과 후 현재 격리상태 확인(격리기간은 진료의 사례별 판단·질병기간), 격리 중 병실PT 우선 검토, 발열·증상 심하면 보류. 해제 후 마스크 유지 가능 시 치료실 조건부 검토. 비말주의.');
+  if(ids.includes('covid')) extras.push('COVID-19: 확진 후 5일 이내는 병실PT 포함 미시행. 5일 경과 후에는 현재 격리상태를 확인한 뒤 치료실 조건부 검토(마스크 유지 가능 시, 격리기간은 진료의 사례별 판단·질병기간). 비말주의.');
   if(ids.includes('rsv')) extras.push('RSV: 접촉주의(질병기간). 마스크는 표준주의에 따라 착용. 호흡재활·기침 유발 치료는 Facial mask 착용. 모호하면 감염관리팀 확인.');
   if(ids.includes('other_airborne')) extras.push('기타 공기주의(수두·홍역·파종성 대상포진): 직원 N95(동급)·Fit check, 병실물리치료만. 국소 대상포진·결핵과 구분.');
   if(ids.includes('other_droplet')) extras.push('기타 비말주의(백일해·성홍열·이하선염·수막구균·풍진): 일반 마스크, 병실물리치료만. 독감·COVID와 구분.');
@@ -1836,7 +1828,7 @@ function precIconHTML(tag){
 function nurseReason(d){
   const p=(state.phase||{})[d.id];
   if(d.id==='covid' && p==='early') return 'COVID-19 · 확진 후 5일 이내 — 병실PT 포함 모든 재활치료 미시행. 5일 경과 후 상태 확인 뒤 시작 검토';
-  if(d.id==='covid' && p==='late') return 'COVID-19 비말주의 · 확진 5일 경과 — 상태 확인 후 치료 시작 검토. 격리 중 병실PT 우선, 해제·마스크 가능 시 치료실 조건부';
+  if(d.id==='covid' && p==='late') return 'COVID-19 비말주의 · 확진 5일 경과 — 격리상태 확인 후 치료실 조건부 검토(마스크 유지 가능 시)';
   if(d.id==='flu' && p==='fever') return '독감 · 발열 중 — 병실PT 포함 모든 재활치료 미시행. 해열 후 다시 확인';
   if(d.id==='flu' && p==='nofever') return '독감 비말주의 · 발열 없음 — 격리 중(증상 발현 후 5일) 병실PT 우선, 해제·마스크 가능 시 치료실 조건부';
   if(d.id==='scabies' && p==='iso') return '옴 · 격리해제 전 — 병실PT 포함 모든 재활치료 미시행. 치료 시작 24시간 경과 시 해제(가피성 옴은 의사 판단)';
@@ -1894,7 +1886,7 @@ function nurseResultHTML(decision, diseases, diseaseLabel, tbBanner, cdiffBanner
   const ph = state.phase||{};
   if(decision.status==='HOLD' && notxSelected()) v = Object.assign({}, v, {title:'미시행 — 이송·병실PT 모두 하지 않음'});
   if(diseases.length===1 && ids[0]==='scabies') v = Object.assign({}, v, {title: ph.scabies==='iso'?'미시행 — 격리해제 전 (이송·병실PT 모두 안 함)':ph.scabies==='released'?'치료실 이송 가능 — 옴 격리해제 후':v.title});
-  if(diseases.length===1 && ids[0]==='covid') v = Object.assign({}, v, {title: ph.covid==='early'?'미시행 — 확진 후 5일 이내 (이송·병실PT 모두 안 함)':ph.covid==='late'?'확진 5일 경과 — 격리 중 병실PT 우선':v.title});
+  if(diseases.length===1 && ids[0]==='covid') v = Object.assign({}, v, {title: ph.covid==='early'?'미시행 — 확진 후 5일 이내 (이송·병실PT 모두 안 함)':ph.covid==='late'?'확진 5일 경과 — 격리상태 확인 후 치료실 조건부':v.title});
   if(diseases.length===1 && ids[0]==='flu') v = Object.assign({}, v, {title: ph.flu==='fever'?'미시행 — 발열 중 (이송·병실PT 모두 안 함)':ph.flu==='nofever'?'발열 없음 — 격리상태 확인 후 치료실 조건부':v.title});
   if(diseases.length===1 && ids[0]==='cre') v = Object.assign({}, v, {title:'입원 병실PT만 검토 — 작업·연하·언어 미시행'});
   const symCond = decision.status==='CONDITIONAL' && diseases.some(d=>phaseBase(d)==='CONDITIONAL_SYMPTOM');
@@ -2469,6 +2461,7 @@ if('serviceWorker' in navigator){
 </html>
 
 
+<!-- 2.8: 설정 창 배지 버튼 정리. COVID-19 확진 5일 경과 = 격리상태 확인 후 치료실 조건부 검토(병실PT 우선 아님). -->
 <!-- 2.7: 직종 고정 설정. 설정 창 업데이트 내역 접기 버튼, 문의 줄 삭제, 관리 = 재활치료실 김형민. -->
 <!-- 2.6: 버전 표시 v2.6 + ⚙ 설정 창(업데이트 내역·최신 버전 새로고침·기준 문서·글자 크기). 하단 기준 문서를 운영참고서 2026.11.24 최종본으로. -->
 <!-- 2.5: COVID-19 확진 5일 이내·Influenza 발열 중·옴 격리해제 전 = 병실PT 포함 미시행. 결과 전 상태 질문 창 추가(Matt 결정 2026-11-28). 미시행 안내 문구 변경. -->
