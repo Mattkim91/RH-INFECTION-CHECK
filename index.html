@@ -799,9 +799,10 @@ const DISEASES = [
     base:'WARD_ONLY_DROPLET',
     special:true,
     note:'중앙 감염성질환자 지침 비말주의 예시(2급: 백일해·성홍열·유행성이하선염·수막구균성 수막염·풍진 등). 독감·COVID-19는 별도 칩. 격리 유지 중 일반 치료실 이동 제한 → 병실물리치료만, 작업·연하·언어·치료실 이동 불가. 직원·환자는 일반 마스크(비말). 해제·예외는 담당의·감염관리팀 확인.'},
-  {id:'rsv', short:'RSV', aliases:['RSV','호흡기세포융합'], label:'RSV (호흡기세포융합바이러스)', precaution:'contact',
-    base:'CONDITIONAL',
-    note:'접촉주의(질병기간). 마스크는 표준주의에 따라 착용. 병실PT·치료실 치료 가능. 호흡재활·기침 유발 치료는 Facial mask 착용. 모호하면 감염관리팀 확인.'},
+  {id:'rsv', short:'RSV', aliases:['RSV','호흡기세포융합'], label:'RSV (호흡기세포융합바이러스)', precaution:'contact_droplet',
+    base:'WARD_ONLY_RSV',
+    special:true,
+    note:'접촉+비말주의(질병기간). 격리 유지 중에는 일반 치료실 이동이 제한되어 병실물리치료만 가능, 작업·연하·언어·치료실 이동 불가. 직원: 장갑·긴팔 가운 + 일반 마스크, 환자: 일반 마스크. 호흡재활·기침 유발 치료는 Facial mask 착용. 격리해제 후 치료실 조건부 검토. 해제·예외는 담당의·감염관리팀 확인.'},
   {id:'rota_noro', short:'로타노로', aliases:['로타','로타바이러스','rotavirus','노로','노로바이러스','norovirus','로타·노로'], label:'로타·노로바이러스', precaution:'contact',
     base:'CONDITIONAL',
     note:'접촉주의(중앙지침 심평원 격리실 대상 \'로타·노로바이러스 등\'). 직원 장갑·긴팔 가운, 손위생은 가급적 물과 비누(노로는 알코올 손소독제 효과가 낮을 수 있음). 설사·구토 지속 시 담당의·감염관리팀 확인, 증상 조절되면 치료실 조건부 치료.'},
@@ -842,7 +843,8 @@ const PRECAUTION_PPE = {
   contact_mdro:{tag:'접촉주의(다제내성균)', ppe:['격리실 출입 시 장갑 반드시 착용, 팔이 노출되지 않게 일회용 가운 반드시 착용 → 나오기 전 탈의·격리의료폐기물 용기에 폐기 후 손위생','현재 격리상태와 다제내성균 지침 확인','체온계·청진기·혈압계·tourniquet 등 개별물품 또는 일회용 사용','환자·환자 주변환경 접촉 후 손위생(물·비누 40~60초 / 알코올 손소독제 20~30초; 눈에 띄는 오염 시 물·비누; 장갑은 손위생 대체 불가)']},
   contact_cdiff:{tag:'접촉주의(아포 형성균)', ppe:['직원: 장갑·긴팔 가운 착용','체온계 등 개별 사용','손위생은 가급적 물과 비누로 시행 (알코올 손소독제는 아포에 효과 없음; 장갑은 손위생을 대체하지 않음)','접촉 표면·사용장비는 1:10 락스 희석액 또는 바이오스팟, 티슈형(엔지셉트플러스와입스) 등 아포에 유효한 소독제로 소독']},
   droplet:{tag:'비말주의', ppe:['환자·직원 모두 일반 마스크 착용','다른 환자와 거리 확보, 필요 시 1인 치료공간 고려','기침·객담, 마스크 유지 가능 여부 확인']},
-  // droplet_air: 현재 질환에 미사용이나 companionNote에서 참조 → 안전장치로 유지. RSV는 contact(표준주의 마스크).
+  contact_droplet:{tag:'접촉+비말주의', ppe:['직원: 장갑·긴팔 가운 + 일반 마스크 착용 / 환자: 일반 마스크·손위생','환자·환자 주변환경 접촉 후 손위생(물·비누 40~60초 / 알코올 손소독제 20~30초; 눈에 띄는 오염 시 물·비누; 장갑은 손위생 대체 불가)','다른 환자와 거리 확보, 필요 시 1인 치료공간 고려','사용장비 최소화, 가능한 경우 환자 전용·일회용 물품 사용']},
+  // droplet_air: 현재 질환에 미사용이나 companionNote에서 참조 → 안전장치로 유지. RSV는 contact_droplet(v2.10).
   droplet_air:{tag:'비말·공기', ppe:['최신 격리·해제기준에 따른 마스크/호흡기 보호구','마스크 제거가 필요한 과제(호흡·연하재활)는 가능 여부 별도 확인']},
   airborne:{tag:'공기주의', ppe:['직원 N95(동급) 마스크 — 착용 시 Fit check(양손으로 감싸고 숨 불어 누설 확인), 탈의는 병실 밖으로 나와 문을 닫은 후','환자는 일반 마스크 착용','공기주의 유지 중 일반 치료실 이동 제한','적절한 음압·환기 환경 확보 여부 확인']},
   protective:{tag:'보호격리', ppe:['병실 출입 전 손위생','직원 일반 마스크 착용','체온계·혈압계 등 환자 전용']},
@@ -971,6 +973,10 @@ function decideOne(d, part){
       result = {status:'WARD_ONLY', title:'병실PT만 가능 (비말주의)',
         desc:'기타 비말주의(백일해·성홍열·유행성이하선염·수막구균·풍진 등) 격리 유지 중에는 일반 치료실 이동이 제한되어 병실물리치료만 가능합니다. 직원·환자는 일반 마스크를 적용합니다. 작업·연하·언어 등 병실방문치료 미운영 파트는 시행하지 않습니다. 해제·이동 허용은 담당의·감염관리팀 확인.'};
       break;
+    case 'WARD_ONLY_RSV':
+      result = {status:'WARD_ONLY', title:'병실PT만 가능 (RSV · 접촉+비말주의)',
+        desc:'RSV(접촉+비말주의) 격리 유지 중에는 일반 치료실 이동이 제한되어 병실물리치료만 가능합니다. 직원은 장갑·긴팔 가운과 일반 마스크, 환자는 일반 마스크를 적용합니다. 작업·연하·언어 등 병실방문치료 미운영 파트는 시행하지 않습니다. 격리해제 후 치료실 치료를 조건부로 검토하며, 해제·이동 허용은 담당의·감염관리팀 확인.'};
+      break;
     case 'WARD_ONLY_AIRBORNE':
       result = {status:'WARD_ONLY', title:'병실PT만 가능 (공기주의)',
         desc:'공기주의(수두·홍역·파종성 대상포진 등) 유지 중에는 일반 치료실 이동이 제한되어 병실물리치료만 가능합니다. 직원은 N95(동급)을 착용하면 병실 출입·치료가 가능합니다. 작업·연하·언어 등 병실방문치료 미운영 파트는 시행하지 않습니다. 해제·이동 허용은 담당의·감염관리팀 확인.'};
@@ -993,10 +999,6 @@ function decideOne(d, part){
         desc:'담당의 또는 감염관리팀 확인 후 치료 가능 여부와 장소를 재결정합니다.'};
   }
 
-  if(d.id==='rsv' && result && result.status==='CONDITIONAL'){
-    result.title='치료실 치료 조건부 가능 (RSV 접촉주의)';
-    result.desc='접촉주의(질병기간). 마스크는 표준주의에 따라 착용합니다. 병실PT·치료실 치료가 가능합니다. 호흡재활·기침 유발 치료는 Facial mask를 착용합니다. 모호하면 감염관리팀을 확인합니다.';
-  }
 
   // 치료 장소 세부 안내
   const loc = [];
@@ -1029,6 +1031,8 @@ function decideOne(d, part){
         loc.push('격리기간에는 병실PT를 우선합니다. 치료 시작 24시간 경과 후 치료실 재개를 검토합니다. 음성검사는 필요하지 않으며, 가피성 옴은 의사 판단입니다.');
       }else if(d.id==='cdiff'){
         loc.push('설사가 있는 동안 물리치료는 환자 병실(침상)에서 병실PT로 시행합니다. 설사가 멎으면 치료실 치료를 다시 검토합니다.');
+      }else if(d.id==='rsv'){
+        loc.push('격리 중에는 병실방문치료 프로그램을 통해 병실PT만 시행합니다. 치료실(운동치료실 등) 이동은 하지 않습니다. 격리해제 후 치료실 치료를 조건부로 검토합니다. 호흡재활·기침 유발 치료는 Facial mask를 착용합니다.');
       }else if(d.id==='cre'){
         loc.push('입원: 병실PT만 검토합니다. 치료실 내원 치료는 원칙적으로 하지 않습니다. 외래: 별도 확인이 필요합니다.');
       }else{
@@ -1060,6 +1064,12 @@ function decideOne(d, part){
         loc.length=0;
         loc.push('설사 중 — 이 파트는 확인 전 보류. 물리치료는 병실PT로 시행.');
       }
+      if(d.id==='rsv'){
+        result.title='확인 전 치료 보류 (RSV · 격리 중 · 병실방문치료 미운영)';
+        result.desc=`RSV(접촉+비말주의) 격리 중에는 치료실 이동이 제한되고 ${part.label}는 병실방문치료를 운영하지 않아 보류합니다. 격리해제 후 치료실 치료를 조건부로 검토합니다. 해제 여부는 담당의·감염관리팀 확인.`;
+        loc.length=0;
+        loc.push('격리 중 — 이 파트는 보류. 물리치료는 병실PT로 시행. 격리해제 후 치료실 조건부 검토.');
+      }
       if(d.id==='scabies'){
         result.title='병실PT 우선 · 치료실 재개 전 (옴 · 병실방문치료 미운영)';
         result.desc='격리기간에는 병실PT를 우선합니다. 이 파트는 병실방문치료를 운영하지 않습니다. 치료 시작 24시간 경과 후 치료실 재개를 검토합니다. 음성검사는 필요하지 않으며, 가피성 옴은 의사 판단입니다.';
@@ -1073,7 +1083,6 @@ function decideOne(d, part){
     if(d.id==='cdiff') loc.push('설사가 없는 상태입니다. 다시 설사하면 물리치료는 병실PT, 작업·연하·언어는 보류합니다.');
     if(d.id==='covid') loc.push('확진 후 5일이 지났습니다. 현재 격리상태를 확인한 뒤 치료실 치료를 조건부로 검토합니다(마스크 유지 가능 시).');
     if(d.id==='scabies') loc.push('격리해제 후 치료실 치료를 검토합니다. 음성검사는 필요하지 않으며, 가피성 옴은 의사 판단입니다.');
-    if(d.id==='rsv') loc.push('접촉주의(질병기간). 마스크는 표준주의에 따라 착용합니다. 병실PT·치료실 치료가 가능합니다. 호흡재활·기침 유발 치료는 Facial mask를 착용합니다. 모호하면 감염관리팀을 확인합니다.');
     if(hasWard){
       loc.push('운동치료실에서 다른 환자와 시간·공간을 분리해 치료합니다(어려우면 병실PT 대안).');
     }else{
@@ -1161,7 +1170,7 @@ function buildPrecautionSummary(diseases){
     PRECAUTION_PPE[p].ppe.forEach(item=>{ if(!ppeItems.includes(item)) ppeItems.push(item); });
   });
   if(diseases.some(d=>d.id==='rsv')){
-    ['마스크는 표준주의에 따라 착용','호흡재활·기침 유발 치료는 Facial mask 착용'].forEach(item=>{
+    ['호흡재활·기침 유발 치료는 Facial mask 착용'].forEach(item=>{
       if(!ppeItems.includes(item)) ppeItems.push(item);
     });
   }
@@ -1220,6 +1229,8 @@ function companionNote(precaution){
       return `보호자·간병인·이송요원 중 직접 접촉하는 경우 손위생 후 긴팔 가운과 장갑을 착용합니다. 손위생은 가급적 물과 비누로 시행하고(알코올 손소독제 단독 사용 지양), 장갑은 손위생을 대체하지 않습니다. ${common}`;
     case 'droplet':
       return `보호자·간병인·이송요원도 이동·치료 중 마스크를 착용하고, 직접 접촉이 있는 경우 장갑·가운 착용 여부를 함께 확인합니다. ${common}`;
+    case 'contact_droplet':
+      return `보호자·간병인·이송요원도 이동·치료 중 마스크를 착용하고, 휠체어·침상 또는 환자 주변환경에 직접 접촉하는 경우 손위생 후 긴팔 가운과 장갑을 착용합니다. ${common}`;
     case 'droplet_air':
       return `보호자·간병인·이송요원도 최신 격리기준에 따른 마스크(필요 시 호흡기 보호구)를 착용하고 이동 중 환자의 마스크 착용 여부를 확인합니다. ${common}`;
     case 'airborne':
@@ -1322,9 +1333,11 @@ function progressHTML(){
   return html;
 }
 
-const APP_VERSION = '2.9';
+const APP_VERSION = '2.10';
 /* v2.6: 업데이트 내역 — 2.5부터 쌓는다. 새 버전은 맨 위에 추가. rule:true = 판정 기준이 바뀐 버전 */
 const CHANGELOG = [
+  {v:'2.10', date:'2026.12.03', rule:true, items:[
+    'RSV를 접촉+비말주의로 바꿨습니다. 격리 중에는 병실PT만 가능하고 작업·연하·언어는 보류합니다. 격리해제 후 치료실 치료를 조건부로 검토합니다.']},
   {v:'2.9', date:'2026.12.01', rule:true, items:[
     'C. difficile: 결과 전에 설사 여부를 묻습니다. 설사 중이면 물리치료는 병실PT, 작업·연하·언어는 확인 전 보류입니다. 설사가 없으면 지금처럼 치료실 조건부입니다.']},
   {v:'2.8', date:'2026.11.28', rule:true, items:[
@@ -1557,7 +1570,7 @@ function step1HTML(){
 
 const PRECAUTION_GROUPS = [
   {title:'접촉주의', keys:['contact','contact_mdro','contact_cdiff']},
-  {title:'비말주의', keys:['droplet']},
+  {title:'비말주의', keys:['droplet','contact_droplet']},
   {title:'공기주의', keys:['airborne']},
   {title:'보호격리', keys:['protective']},
   {title:'기타', keys:['unclear']}
@@ -1764,7 +1777,7 @@ function buildConditions(diseases, role, decision){
   if(ids.includes('rota_noro')) extras.push('로타·노로: 손위생은 가급적 물과 비누(노로는 알코올 효과 낮을 수 있음), 접촉면·장비 소독.');
   if(ids.includes('cdiff')) extras.push('C. difficile: 손위생은 가급적 물과 비누, 아포 유효 소독제(1:10 락스·바이오스팟·엔지셉트플러스와입스 등)로 접촉면·장비 소독.');
   if(ids.includes('covid')) extras.push('COVID-19: 확진 후 5일 이내는 병실PT 포함 미시행. 5일 경과 후에는 현재 격리상태를 확인한 뒤 치료실 조건부 검토(마스크 유지 가능 시, 격리기간은 진료의 사례별 판단·질병기간). 비말주의.');
-  if(ids.includes('rsv')) extras.push('RSV: 접촉주의(질병기간). 마스크는 표준주의에 따라 착용. 호흡재활·기침 유발 치료는 Facial mask 착용. 모호하면 감염관리팀 확인.');
+  if(ids.includes('rsv')) extras.push('RSV: 접촉+비말주의(질병기간). 격리 중 병실PT만, 격리해제 후 치료실 조건부 검토. 장갑·긴팔 가운 + 일반 마스크. 호흡재활·기침 유발 치료는 Facial mask 착용.');
   if(ids.includes('other_airborne')) extras.push('기타 공기주의(수두·홍역·파종성 대상포진): 직원 N95(동급)·Fit check, 병실물리치료만. 국소 대상포진·결핵과 구분.');
   if(ids.includes('other_droplet')) extras.push('기타 비말주의(백일해·성홍열·이하선염·수막구균·풍진): 일반 마스크, 병실물리치료만. 독감·COVID와 구분.');
   if(ids.includes('scabies')) extras.push('옴: 격리해제 전에는 병실PT 포함 미시행. 치료 시작 24시간 경과 시 격리해제(음성검사 불필요) 후 치료실 치료. 가피성 옴은 의사 판단.');
@@ -1825,7 +1838,7 @@ const NURSE_REASON = {
   cdiff:'CDI 접촉주의(아포)',
   protective:'보호격리 — 병실 밖 이동 불가 · 병실PT만(작업·연하·언어 불가)',
   rota_noro:'로타·노로 접촉주의',
-  rsv:'RSV 접촉주의 — 마스크는 표준주의. 병실PT·치료실 가능. 호흡재활·기침 유발은 Facial mask',
+  rsv:'RSV 접촉+비말주의 — 격리 중 병실PT만(작업·연하·언어 불가). 격리해제 후 치료실 조건부',
 };
 /* v1.50: 핵심 판정어 크게(verdict-main) + 보조설명 작게(verdict-sub) */
 function verdictTitleHTML(t){
@@ -1866,8 +1879,8 @@ function nurseCondLines(ids){
   // v1.49: 간호 — 치료실 조건 사실 요약(2~4줄, 지시형 아님)
   const L=[];
   if(ids.includes('flu')) L.push('독감(발열 없음): 격리 중(증상 발현 후 5일) 병실PT 우선. 해제·마스크 유지 시 치료실 조건부. 다시 발열하면 미시행');
-  if(ids.includes('rsv')) L.push('RSV: 마스크는 표준주의. 호흡재활·기침 유발 치료는 Facial mask');
-  if(ids.some(i=>['flu','covid','other_droplet'].includes(i))) L.push('이동 중 환자 마스크 착용 · 마스크 벗는 과제(연하 등)는 독립 공간에서 진행');
+  if(ids.includes('rsv')) L.push('RSV: 격리 중 병실PT만. 호흡재활·기침 유발 치료는 Facial mask');
+  if(ids.some(i=>['flu','covid','other_droplet','rsv'].includes(i))) L.push('이동 중 환자 마스크 착용 · 마스크 벗는 과제(연하 등)는 독립 공간에서 진행');
   if(ids.includes('cdiff')||ids.includes('rota_noro')) L.push((ids.includes('cdiff')?'CDI':'로타·노로')+': 치료실은 물·비누 손위생과 접촉면·장비 소독으로 운영');
   if(ids.includes('vre')) L.push(state.admit==='other'?'VRE(타과 입원): PT는 병실PT · 작업·연하·언어는 치료실(독립 공간)':'VRE(RH 입원): PT 111 우선(운동치료실 문의·컨펌) · OT·ST·SW 독립 치료실');
   L.push('다른 환자와 시간·공간 분리(가급적 마지막 시간대), 치료 후 소독은 치료실에서 진행');
@@ -1929,8 +1942,8 @@ function nurseResultHTML(decision, diseases, diseaseLabel, tbBanner, cdiffBanner
     if(dd.length) driver = `<div class="desc" style="margin-top:6px;font-weight:600;">판정 근거: ${dd.map(d=>d.label).join('·')} 기준</div>`;
   }
   const holdLine = decision.status==='HOLD' ? holdInfoHTML() : '';
-  const maskOff = (decision.status==='CONDITIONAL' && ids.some(i=>['flu','covid','other_droplet'].includes(i))) ? `<div class="desc" style="margin-top:6px;">ℹ 연하·호흡치료도 치료실 가능(마스크를 벗는 과제는 치료실에서 독립 공간으로 진행)</div>` : '';
-  const rsvFacial = ids.includes('rsv') ? `<div class="desc" style="margin-top:6px;">ℹ RSV 접촉주의. 마스크는 표준주의. 호흡재활·기침 유발 치료는 Facial mask</div>` : '';
+  const maskOff = (decision.status==='CONDITIONAL' && ids.some(i=>['flu','covid','other_droplet','rsv'].includes(i))) ? `<div class="desc" style="margin-top:6px;">ℹ 연하·호흡치료도 치료실 가능(마스크를 벗는 과제는 치료실에서 독립 공간으로 진행)</div>` : '';
+  const rsvFacial = ids.includes('rsv') ? `<div class="desc" style="margin-top:6px;">ℹ RSV 접촉+비말주의. 격리 중 병실PT만. 호흡재활·기침 유발 치료는 Facial mask</div>` : '';
   const open = !!state.expandedTreat.nurseFull;
   const nurseCdiffNote = cdiffBanner ? `<div class="info-note"><b>ℹ C. difficile</b> 아포 형성 — 알코올 손소독만으로는 제거되지 않습니다(물·비누 손위생).</div>` : '';
   return `
@@ -2481,6 +2494,7 @@ if('serviceWorker' in navigator){
 </html>
 
 
+<!-- 2.10: RSV = 접촉+비말주의, 격리 중 병실PT만 (OT·ST·SW 보류), 해제 후 치료실 조건부. -->
 <!-- 2.9: C. difficile 설사 중 = PT 병실PT, OT·ST·SW 보류 (설사 여부 질문). -->
 <!-- 2.8: 설정 창 배지 버튼 정리. COVID-19 확진 5일 경과 = 격리상태 확인 후 치료실 조건부 검토(병실PT 우선 아님). -->
 <!-- 2.7: 직종 고정 설정. 설정 창 업데이트 내역 접기 버튼, 문의 줄 삭제, 관리 = 재활치료실 김형민. -->
