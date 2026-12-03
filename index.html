@@ -791,10 +791,10 @@ const DISEASES = [
   {id:'covid', short:'COVID-19', aliases:['코로나','COVID','COVID19','SARS'], label:'COVID-19', precaution:'droplet',
     base:'WARD_ONLY_COVID',
     special:true,
-    note:'비말주의. 확진 후 5일 동안은 병실PT를 포함해 모든 재활치료 미시행. 5일 경과 후에는 격리상태를 확인한 뒤 치료실 치료를 조건부로 검토(마스크 유지 가능 시). 격리기간은 진료의 사례별 판단(질병기간).'},
+    note:'비말주의. 격리 중 기준: 발열 있으면 병실PT를 포함해 모든 재활치료 미시행, 발열 없으면 병실PT만(작업·연하·언어 보류). 격리해제 후 PT·OT·ST·SW 치료실 치료 검토. 격리기간은 환자마다 다를 수 있으며 주치의가 판단합니다.'},
   {id:'flu', short:'Influenza', aliases:['독감','influenza','flu'], label:'Influenza (독감 A·B형 등)', precaution:'droplet',
-    base:'CONDITIONAL_SYMPTOM',
-    note:'비말주의. 격리기간: 증상 발현 후 5일. 발열 중에는 병실PT를 포함해 모든 재활치료 미시행. 해열 후 격리 중 병실PT 우선, 해제 후 마스크 유지 가능 시 치료실 조건부 검토.'},
+    base:'WARD_ONLY_FLU',
+    note:'비말주의. 격리 중 기준: 발열 있으면 병실PT를 포함해 모든 재활치료 미시행, 발열 없으면 병실PT만(작업·연하·언어 보류). 격리해제 후 PT·OT·ST·SW 치료실 치료 검토. 격리기간은 증상 발현 후 5일이 기본이지만 환자마다 다를 수 있으며 주치의가 판단합니다.'},
   {id:'other_droplet', short:'기타비말주의', aliases:['기타비말주의','백일해','성홍열','유행성이하선염','이하선염','볼거리','수막구균','풍진','pertussis','scarlet','mumps','meningococcal','rubella'], label:'기타 비말주의 (백일해·성홍열·이하선염·수막구균·풍진)', precaution:'droplet',
     base:'WARD_ONLY_DROPLET',
     special:true,
@@ -861,19 +861,19 @@ const state = {
   diseaseQuery:'',
   expandedTreat:{},
   admit:null, // v1.66: VRE 입원 구분 'rh' | 'other' | null
-  phase:{}, // v2.5: covid 'early'|'late' · flu 'fever'|'nofever' · scabies 'iso'|'released' · v2.9 cdiff 'diarrhea'|'nodiarrhea'
+  phase:{}, // v2.11: covid·flu 'fever'|'nofever' · scabies 'iso'|'released' · v2.9 cdiff 'diarrhea'|'nodiarrhea'
 };
 /* v2.5: 상태에 따라 판정이 갈리는 질환 (Matt 결정 2026-11-28) */
 const PHASE_Q = {
-  covid:{title:'COVID-19 확진 후 경과', desc:'확진일부터 센 경과일을 선택하세요.', opts:[['early','확진 후 5일 이내','#B91C1C'],['late','5일 경과','#0F766E']], pill:{early:'COVID 5일 이내',late:'COVID 5일 경과'}},
-  flu:{title:'Influenza 발열 여부', desc:'현재 발열이 있는지 선택하세요.', opts:[['fever','발열 있음','#B91C1C'],['nofever','발열 없음','#0F766E']], pill:{fever:'독감 발열 중',nofever:'독감 발열 없음'}},
+  covid:{title:'COVID-19 발열 여부 (격리 중)', desc:'격리 중인 환자 기준입니다. 현재 발열이 있는지 선택하세요. 격리해제 후에는 PT·OT·ST·SW 치료실 치료를 검토합니다.', opts:[['fever','발열 있음','#B91C1C'],['nofever','발열 없음','#0F766E']], pill:{fever:'COVID 발열 중',nofever:'COVID 발열 없음'}},
+  flu:{title:'Influenza 발열 여부 (격리 중)', desc:'격리 중인 환자 기준입니다. 현재 발열이 있는지 선택하세요. 격리해제 후에는 PT·OT·ST·SW 치료실 치료를 검토합니다.', opts:[['fever','발열 있음','#B91C1C'],['nofever','발열 없음','#0F766E']], pill:{fever:'독감 발열 중',nofever:'독감 발열 없음'}},
   cdiff:{title:'C. difficile 설사 여부', desc:'현재 설사가 있는지 선택하세요.', opts:[['diarrhea','설사 있음','#B45309'],['nodiarrhea','설사 없음','#0F766E']], pill:{diarrhea:'CDI 설사 중',nodiarrhea:'CDI 설사 없음'}},
   scabies:{title:'옴 격리해제 여부', desc:'치료제 도포 후 24시간 경과 시 격리해제(가피성 옴은 의사 판단).', opts:[['iso','격리 중 (해제 전)','#B91C1C'],['released','격리해제됨','#0F766E']], pill:{iso:'옴 격리 중',released:'옴 격리해제'}},
 };
 function phaseBase(d){
   const p = (state.phase||{})[d.id];
-  if(d.id==='covid') return p==='early'?'NOTX_COVID':p==='late'?'CONDITIONAL_COVID':'PHASE_UNSET';
-  if(d.id==='flu') return p==='fever'?'NOTX_FLU':p==='nofever'?'CONDITIONAL_SYMPTOM':'PHASE_UNSET';
+  if(d.id==='covid') return p==='fever'?'NOTX_COVID':p==='nofever'?'WARD_ONLY_COVID':'PHASE_UNSET';
+  if(d.id==='flu') return p==='fever'?'NOTX_FLU':p==='nofever'?'WARD_ONLY_FLU':'PHASE_UNSET';
   if(d.id==='cdiff') return p==='diarrhea'?'WARD_ONLY_CDI':p==='nodiarrhea'?'CONDITIONAL':'PHASE_UNSET';
   if(d.id==='scabies') return p==='iso'?'NOTX_SCABIES':p==='released'?'CONDITIONAL_SCABIES':'PHASE_UNSET';
   return d.base;
@@ -929,21 +929,21 @@ function decideOne(d, part){
       result = {status:'CONDITIONAL', title:'치료실 치료 조건부 가능',
         desc:'지침상 치료실 이동이 별도로 제한되지 않아 치료실 치료를 우선 진행합니다. 이동이 어렵거나 환경관리가 부담되는 경우 병실PT도 대안으로 고려할 수 있습니다.'};
       break;
-    case 'CONDITIONAL_SYMPTOM':
-      result = {status:'CONDITIONAL', title:'격리상태 확인 후 치료실 조건부 검토 (Influenza · 발열 없음)',
-        desc:'발열이 없는 상태입니다. 현재 격리상태를 먼저 확인합니다. 격리기간은 증상 발현 후 5일입니다. 격리 중에는 병실PT를 우선 검토하고, 다시 발열하면 병실PT를 포함해 치료하지 않습니다. 격리 해제 후 마스크 유지가 가능하면 치료실 치료를 조건부로 검토합니다.'};
+    case 'WARD_ONLY_FLU':
+      result = {status:'WARD_ONLY', title:'병실PT만 (Influenza · 격리 중 · 발열 없음)',
+        desc:'격리 중 발열이 없으면 물리치료는 병실PT(bedside)만 시행하고 치료실 이동은 하지 않습니다. 작업·연하·언어는 병실방문치료를 운영하지 않아 보류합니다. 다시 발열하면 병실PT도 시행하지 않습니다. 격리해제 후 PT·OT·ST·SW 치료실 치료를 검토합니다. 격리기간은 증상 발현 후 5일이 기본이지만 환자마다 다를 수 있으며 주치의가 판단합니다.'};
       break;
     case 'HOLD_TB':
       result = {status:'HOLD', title:'치료 미시행 (활동성/의심 결핵)',
         desc:'활동성 또는 의심 폐·후두 결핵(또는 배액 병변이 있는 폐외결핵)은 치료실·병실을 포함해 어떤 형태로든 재활치료를 시행하지 않습니다(미시행). 격리기간은 적절한 항결핵제 치료시작 2주까지, 또는 치료시작 2주 이내일 때 서로 다른 날 객담균 도말 3회 이상 음성입니다. 격리해제는 BESTCare Alert로 확인한 뒤 치료 시작을 검토합니다. 배액 병변이 없는 폐외결핵만 있는 경우는 표준주의 대상이므로, 활동성 폐결핵 동반 여부를 확인합니다.'};
       break;
     case 'NOTX_COVID':
-      result = {status:'HOLD', title:'치료 미시행 (COVID-19 · 확진 후 5일 이내)',
-        desc:'확진 후 5일 동안은 병실PT를 포함해 어떤 형태로든 재활치료를 시행하지 않습니다. 5일이 지나면 환자 상태와 격리상태를 확인한 뒤 치료 시작을 검토합니다.'};
+      result = {status:'HOLD', title:'치료 미시행 (COVID-19 · 격리 중 발열)',
+        desc:'격리 중 발열이 있으면 병실PT를 포함해 어떤 형태로든 재활치료를 시행하지 않습니다. 해열되면 격리 중에는 병실PT만 시행하고, 격리해제 후 PT·OT·ST·SW 치료실 치료를 검토합니다. 격리기간은 환자마다 다를 수 있으며 주치의가 판단합니다.'};
       break;
     case 'NOTX_FLU':
-      result = {status:'HOLD', title:'치료 미시행 (Influenza · 발열 중)',
-        desc:'발열이 있는 동안에는 병실PT를 포함해 어떤 형태로든 재활치료를 시행하지 않습니다. 해열 후 격리상태를 확인하고 치료를 검토합니다.'};
+      result = {status:'HOLD', title:'치료 미시행 (Influenza · 격리 중 발열)',
+        desc:'격리 중 발열이 있으면 병실PT를 포함해 어떤 형태로든 재활치료를 시행하지 않습니다. 해열되면 격리 중에는 병실PT만 시행하고, 격리해제 후 PT·OT·ST·SW 치료실 치료를 검토합니다. 격리기간은 증상 발현 후 5일이 기본이지만 환자마다 다를 수 있으며 주치의가 판단합니다.'};
       break;
     case 'NOTX_SCABIES':
       result = {status:'HOLD', title:'치료 미시행 (옴 · 격리해제 전)',
@@ -953,21 +953,17 @@ function decideOne(d, part){
       result = {status:'WARD_ONLY', title:'병실PT만 (C. difficile · 설사 중)',
         desc:'설사가 있는 동안 물리치료는 병실PT로 시행합니다. 치료실 이송은 하지 않습니다. 손위생은 가급적 물과 비누로 하고, 접촉면·장비는 아포 유효 소독제로 소독합니다.'};
       break;
-    case 'CONDITIONAL_COVID':
-      result = {status:'CONDITIONAL', title:'격리상태 확인 후 치료실 조건부 검토 (COVID-19 · 확진 5일 경과)',
-        desc:'확진 후 5일이 지났습니다. 현재 격리상태를 확인한 뒤 치료실 치료를 조건부로 검토합니다. 마스크 유지가 가능해야 하며, 격리기간은 진료의 사례별 판단(질병기간)입니다.'};
-      break;
     case 'CONDITIONAL_SCABIES':
       result = {status:'CONDITIONAL', title:'치료실 치료 조건부 가능 (옴 · 격리해제 후)',
         desc:'격리해제(치료 시작 24시간 경과, 가피성 옴은 의사 판단) 후에는 치료실 치료를 검토합니다. 접촉면·공용장비는 사용 후 소독합니다.'};
       break;
     case 'PHASE_UNSET':
       result = {status:'HOLD', title:'현재 상태 확인 필요 ('+d.short+')',
-        desc:'COVID-19 확진 후 경과일, Influenza 발열 여부, C. difficile 설사 여부, 옴 격리해제 여부에 따라 치료 가능 여부가 다릅니다. 현재 상태를 먼저 확인하세요.'};
+        desc:'COVID-19·Influenza 발열 여부, C. difficile 설사 여부, 옴 격리해제 여부에 따라 치료 가능 여부가 다릅니다. 현재 상태를 먼저 확인하세요.'};
       break;
     case 'WARD_ONLY_COVID':
-      result = {status:'WARD_ONLY', title:'병실PT 우선 검토 (COVID-19 · 확진 5일 경과)',
-        desc:'확진 후 5일이 지나 환자 상태를 확인한 뒤 치료 시작을 검토합니다. 현재 격리상태를 먼저 확인합니다. 격리기간은 진료의 사례별 판단(질병기간)입니다. 격리 중에는 병실PT를 우선 검토하고, 발열·증상이 심하면 치료를 보류합니다. 격리 해제 후 마스크 유지가 가능하면 치료실 치료를 조건부로 검토합니다.'};
+      result = {status:'WARD_ONLY', title:'병실PT만 (COVID-19 · 격리 중 · 발열 없음)',
+        desc:'격리 중 발열이 없으면 물리치료는 병실PT(bedside)만 시행하고 치료실 이동은 하지 않습니다. 작업·연하·언어는 병실방문치료를 운영하지 않아 보류합니다. 다시 발열하면 병실PT도 시행하지 않습니다. 격리해제 후 PT·OT·ST·SW 치료실 치료를 검토합니다. 격리기간은 환자마다 다를 수 있으며 주치의가 판단합니다.'};
       break;
     case 'WARD_ONLY_DROPLET':
       result = {status:'WARD_ONLY', title:'병실PT만 가능 (비말주의)',
@@ -1025,8 +1021,8 @@ function decideOne(d, part){
     loc.push('외래 VRE는 치료실에서 치료합니다.');
   }else if(result.status==='WARD_ONLY'){
     if(hasWard){
-      if(d.id==='covid'){
-        loc.push('확진 후 5일이 지났습니다. 상태를 확인한 뒤 치료 시작을 검토합니다. 현재 격리상태를 먼저 확인합니다. 격리기간은 진료의 사례별 판단(질병기간)입니다. 격리 중에는 병실PT를 우선 검토하고, 발열·증상이 심하면 치료를 보류합니다. 격리 해제 후 마스크 유지가 가능하면 치료실 치료를 조건부로 검토합니다.');
+      if(d.id==='covid'||d.id==='flu'){
+        loc.push('격리 중에는 병실PT(bedside)만 시행합니다. 치료실 이동은 하지 않습니다. 다시 발열하면 병실PT도 시행하지 않습니다. 격리해제 후 PT·OT·ST·SW 치료실 치료를 검토합니다. '+(d.id==='flu'?'격리기간은 증상 발현 후 5일이 기본이지만 환자마다 다를 수 있으며 주치의가 판단합니다.':'격리기간은 환자마다 다를 수 있으며 주치의가 판단합니다.'));
       }else if(d.id==='scabies'){
         loc.push('격리기간에는 병실PT를 우선합니다. 치료 시작 24시간 경과 후 치료실 재개를 검토합니다. 음성검사는 필요하지 않으며, 가피성 옴은 의사 판단입니다.');
       }else if(d.id==='cdiff'){
@@ -1052,11 +1048,12 @@ function decideOne(d, part){
       result.title='확인 전 치료 보류 (치료실 내원 불가 · 병실방문치료 미운영)';
       result.desc=`${part.label}는 병실방문치료 프로그램을 운영하지 않으며, 현재 질환은 치료실 내원도 제한되어 있어 지금 상태로는 치료를 진행할 수 없습니다. 격리해제 또는 치료실 내원 허용 여부를 담당의·감염관리팀에 확인한 뒤 재평가합니다.`;
       loc.push('병실방문치료 프로그램이 없고 치료실 내원도 제한되어, 확인 전까지는 치료를 보류합니다.');
-      if(d.id==='covid'){
-        result.title='격리상태 확인 (COVID-19 · 확진 5일 경과 · 병실방문치료 미운영)';
-        result.desc='확진 후 5일이 지나 상태를 확인한 뒤 치료 시작을 검토합니다. 현재 격리상태를 먼저 확인합니다. 격리기간은 진료의 사례별 판단(질병기간)입니다. 격리 중 이 파트는 병실방문치료가 없어 보류하고, 발열·증상이 심하면 보류합니다. 격리 해제 후 마스크 유지가 가능하면 치료실 치료를 조건부로 검토합니다.';
+      if(d.id==='covid'||d.id==='flu'){
+        const nm = d.id==='flu'?'Influenza':'COVID-19';
+        result.title=`치료 보류 (${nm} · 격리 중 · 병실방문치료 미운영)`;
+        result.desc=`격리 중에는 치료실 이동이 제한되고 ${part.label}는 병실방문치료를 운영하지 않아 보류합니다. 물리치료는 발열이 없으면 병실PT만 시행합니다. 격리해제 후 PT·OT·ST·SW 치료실 치료를 검토합니다. `+(d.id==='flu'?'격리기간은 증상 발현 후 5일이 기본이지만 환자마다 다를 수 있으며 주치의가 판단합니다.':'격리기간은 환자마다 다를 수 있으며 주치의가 판단합니다.');
         loc.length=0;
-        loc.push('현재 격리상태를 먼저 확인합니다. 격리 중 병실PT 우선 검토(이 파트는 병실방문치료 미운영). 발열·증상 심하면 보류. 해제 후 마스크 유지 가능 시 치료실 조건부 검토.');
+        loc.push('격리 중 — 이 파트는 보류. 격리해제 후 치료실 치료 검토. '+(d.id==='flu'?'격리기간은 증상 발현 후 5일이 기본이지만 환자마다 다를 수 있으며 주치의가 판단합니다.':'격리기간은 환자마다 다를 수 있으며 주치의가 판단합니다.'));
       }
       if(d.id==='cdiff'){
         result.title='확인 전 치료 보류 (C. difficile · 설사 중)';
@@ -1079,9 +1076,7 @@ function decideOne(d, part){
       if(d.id==='tb') loc.push('격리기간은 적절한 항결핵제 치료시작 2주까지, 또는 치료시작 2주 이내일 때 서로 다른 날 객담균 도말 3회 이상 음성입니다. 격리해제는 BESTCare Alert로 확인합니다.');
     }
   }else if(result.status==='CONDITIONAL'){
-    if(d.id==='flu') loc.push('발열이 없는 상태입니다. 현재 격리상태를 먼저 확인합니다. 격리기간은 증상 발현 후 5일입니다. 격리 중에는 병실PT를 우선 검토하고, 다시 발열하면 병실PT를 포함해 치료하지 않습니다. 격리 해제 후 마스크 유지가 가능하면 치료실 치료를 조건부로 검토합니다.');
     if(d.id==='cdiff') loc.push('설사가 없는 상태입니다. 다시 설사하면 물리치료는 병실PT, 작업·연하·언어는 보류합니다.');
-    if(d.id==='covid') loc.push('확진 후 5일이 지났습니다. 현재 격리상태를 확인한 뒤 치료실 치료를 조건부로 검토합니다(마스크 유지 가능 시).');
     if(d.id==='scabies') loc.push('격리해제 후 치료실 치료를 검토합니다. 음성검사는 필요하지 않으며, 가피성 옴은 의사 판단입니다.');
     if(hasWard){
       loc.push('운동치료실에서 다른 환자와 시간·공간을 분리해 치료합니다(어려우면 병실PT 대안).');
@@ -1333,9 +1328,12 @@ function progressHTML(){
   return html;
 }
 
-const APP_VERSION = '2.10';
+const APP_VERSION = '2.11';
 /* v2.6: 업데이트 내역 — 2.5부터 쌓는다. 새 버전은 맨 위에 추가. rule:true = 판정 기준이 바뀐 버전 */
 const CHANGELOG = [
+  {v:'2.11', date:'2026.12.03', rule:true, items:[
+    'Influenza·COVID-19는 격리 중인 환자로 보고 발열 여부만 묻습니다. 발열이 있으면 병실PT를 포함해 미시행, 발열이 없으면 병실PT만 시행하고 작업·연하·언어는 보류합니다.',
+    '격리해제 후에는 PT·OT·ST·SW 치료실 치료를 검토합니다. 격리기간은 환자마다 다를 수 있어 주치의가 판단합니다(Influenza 기본 증상 발현 후 5일). COVID-19 확진 후 5일 기준은 없앴습니다.']},
   {v:'2.10', date:'2026.12.03', rule:true, items:[
     'RSV를 접촉+비말주의로 바꿨습니다. 격리 중에는 병실PT만 가능하고 작업·연하·언어는 보류합니다. 격리해제 후 치료실 치료를 조건부로 검토합니다.']},
   {v:'2.9', date:'2026.12.01', rule:true, items:[
@@ -1773,10 +1771,10 @@ function buildConditions(diseases, role, decision){
   const extras = [];
   if(ids.some(i=>i==='mrsa'||i==='cdiff')) extras.push('접촉주의 환자는 위 공통 조건을 충족할 때 치료실 조건부 치료를 시행할 수 있다.');
   if(ids.includes('vre')) extras.push((state.admit==='other'?'VRE(타과 입원): PT는 병실(침상) 치료, 작업·연하·언어는 치료실의 독립된 공간.':'VRE(RH 입원): PT는 111병동재활치료실 우선, 운동치료실은 문의·컨펌 후. OT·ST·SW는 독립 치료실.')+' 외래: 치료실 치료.');
-  if(ids.includes('flu')) extras.push('Influenza: 발열 중에는 병실PT 포함 미시행. 해열 후 현재 격리상태 확인(격리기간 증상 발현 후 5일), 격리 중 병실PT 우선 검토, 해제 후 마스크 유지 가능 시 치료실 조건부 검토.');
+  if(ids.includes('flu')) extras.push('Influenza: 격리 중 발열 있으면 병실PT 포함 미시행, 발열 없으면 병실PT만. 격리해제 후 PT·OT·ST·SW 치료실 치료 검토. 격리기간은 증상 발현 후 5일이 기본이지만 환자마다 다를 수 있으며 주치의가 판단합니다.');
   if(ids.includes('rota_noro')) extras.push('로타·노로: 손위생은 가급적 물과 비누(노로는 알코올 효과 낮을 수 있음), 접촉면·장비 소독.');
   if(ids.includes('cdiff')) extras.push('C. difficile: 손위생은 가급적 물과 비누, 아포 유효 소독제(1:10 락스·바이오스팟·엔지셉트플러스와입스 등)로 접촉면·장비 소독.');
-  if(ids.includes('covid')) extras.push('COVID-19: 확진 후 5일 이내는 병실PT 포함 미시행. 5일 경과 후에는 현재 격리상태를 확인한 뒤 치료실 조건부 검토(마스크 유지 가능 시, 격리기간은 진료의 사례별 판단·질병기간). 비말주의.');
+  if(ids.includes('covid')) extras.push('COVID-19: 격리 중 발열 있으면 병실PT 포함 미시행, 발열 없으면 병실PT만. 격리해제 후 PT·OT·ST·SW 치료실 치료 검토. 격리기간은 환자마다 다를 수 있으며 주치의가 판단합니다. 비말주의.');
   if(ids.includes('rsv')) extras.push('RSV: 접촉+비말주의(질병기간). 격리 중 병실PT만, 격리해제 후 치료실 조건부 검토. 장갑·긴팔 가운 + 일반 마스크. 호흡재활·기침 유발 치료는 Facial mask 착용.');
   if(ids.includes('other_airborne')) extras.push('기타 공기주의(수두·홍역·파종성 대상포진): 직원 N95(동급)·Fit check, 병실물리치료만. 국소 대상포진·결핵과 구분.');
   if(ids.includes('other_droplet')) extras.push('기타 비말주의(백일해·성홍열·이하선염·수막구균·풍진): 일반 마스크, 병실물리치료만. 독감·COVID와 구분.');
@@ -1826,14 +1824,14 @@ function conditionsCardHTML(diseases, role, decision){
 const NURSE_REASON = {
   tb:'활동성/의심 결핵 — 치료실·병실 모두 미시행. 격리해제는 BESTCare Alert로 확인',
   cre:'CRE — 입원은 병실PT만 검토(작업·연하·언어 미시행). 외래는 별도 확인 필요',
-  covid:'COVID-19 비말주의 — 현재 격리상태 확인(질병기간·사례별). 격리 중 병실PT 우선, 발열·증상 심하면 보류, 해제·마스크 가능 시 치료실 조건부',
+  covid:'COVID-19 비말주의 — 격리 중 발열 있으면 미시행, 발열 없으면 병실PT만. 격리해제 후 치료실 검토. 격리기간은 주치의 판단',
   other_airborne:'기타 공기주의(수두·홍역·파종성 대상포진) — 병실PT만(작업·연하·언어 불가)',
   other_droplet:'기타 비말주의(백일해·성홍열·이하선염·수막구균·풍진) — 병실PT만(작업·연하·언어 불가)',
   scabies:'옴 접촉주의 — 격리기간 병실PT 우선. 치료 시작 24시간 후 치료실 재개 검토. 음성검사 불필요. 가피성 옴은 의사 판단',
   unknown_fever:'원인·격리 필요성 미확인 — 담당의 확인 전 보류',
   other:'질환·전파경로 미특정 — 담당의·감염관리팀 확인 전 보류',
   vre:(state.admit==='other'?'VRE 접촉주의 · 타과 입원 — PT는 병실PT, 작업·연하·언어는 치료실(독립 공간). 외래는 치료실':'VRE 접촉주의 · RH 입원 — 치료실 이송 가능(PT 111 우선). 외래는 치료실'),
-  flu:'독감 비말주의 — 현재 격리상태 확인(증상 발현 후 5일). 격리 중 병실PT 우선, 발열·증상 심하면 보류, 해제·마스크 가능 시 치료실 조건부',
+  flu:'독감 비말주의 — 격리 중 발열 있으면 미시행, 발열 없으면 병실PT만. 격리해제 후 치료실 검토. 격리기간은 주치의 판단(기본 증상 발현 후 5일)',
   mrsa:'접촉주의',
   cdiff:'CDI 접촉주의(아포)',
   protective:'보호격리 — 병실 밖 이동 불가 · 병실PT만(작업·연하·언어 불가)',
@@ -1857,10 +1855,8 @@ function precIconHTML(tag){
 }
 function nurseReason(d){
   const p=(state.phase||{})[d.id];
-  if(d.id==='covid' && p==='early') return 'COVID-19 · 확진 후 5일 이내 — 병실PT 포함 모든 재활치료 미시행. 5일 경과 후 상태 확인 뒤 시작 검토';
-  if(d.id==='covid' && p==='late') return 'COVID-19 비말주의 · 확진 5일 경과 — 격리상태 확인 후 치료실 조건부 검토(마스크 유지 가능 시)';
-  if(d.id==='flu' && p==='fever') return '독감 · 발열 중 — 병실PT 포함 모든 재활치료 미시행. 해열 후 다시 확인';
-  if(d.id==='flu' && p==='nofever') return '독감 비말주의 · 발열 없음 — 격리 중(증상 발현 후 5일) 병실PT 우선, 해제·마스크 가능 시 치료실 조건부';
+  if((d.id==='covid'||d.id==='flu') && p==='fever') return (d.id==='flu'?'독감':'COVID-19')+' · 격리 중 발열 — 병실PT 포함 모든 재활치료 미시행. 격리해제 후 치료실 검토';
+  if((d.id==='covid'||d.id==='flu') && p==='nofever') return (d.id==='flu'?'독감':'COVID-19')+' 비말주의 · 격리 중 발열 없음 — 병실PT만(작업·연하·언어 보류). 격리해제 후 치료실 검토';
   if(d.id==='cdiff' && p==='diarrhea') return 'CDI 접촉주의(아포) · 설사 중 — 물리치료는 병실PT, 작업·연하·언어는 확인 전 보류';
   if(d.id==='cdiff' && p==='nodiarrhea') return 'CDI 접촉주의(아포) · 설사 없음 — 치료실 이송 가능';
   if(d.id==='scabies' && p==='iso') return '옴 · 격리해제 전 — 병실PT 포함 모든 재활치료 미시행. 치료 시작 24시간 경과 시 해제(가피성 옴은 의사 판단)';
@@ -1878,7 +1874,7 @@ const NURSE_VERDICT = {
 function nurseCondLines(ids){
   // v1.49: 간호 — 치료실 조건 사실 요약(2~4줄, 지시형 아님)
   const L=[];
-  if(ids.includes('flu')) L.push('독감(발열 없음): 격리 중(증상 발현 후 5일) 병실PT 우선. 해제·마스크 유지 시 치료실 조건부. 다시 발열하면 미시행');
+  if(ids.includes('flu')||ids.includes('covid')) L.push('독감·COVID-19: 격리해제 후 치료실 치료. 격리기간은 주치의 판단');
   if(ids.includes('rsv')) L.push('RSV: 격리 중 병실PT만. 호흡재활·기침 유발 치료는 Facial mask');
   if(ids.some(i=>['flu','covid','other_droplet','rsv'].includes(i))) L.push('이동 중 환자 마스크 착용 · 마스크 벗는 과제(연하 등)는 독립 공간에서 진행');
   if(ids.includes('cdiff')||ids.includes('rota_noro')) L.push((ids.includes('cdiff')?'CDI':'로타·노로')+': 치료실은 물·비누 손위생과 접촉면·장비 소독으로 운영');
@@ -1919,18 +1915,17 @@ function nurseResultHTML(decision, diseases, diseaseLabel, tbBanner, cdiffBanner
   if(decision.status==='HOLD' && notxSelected()) v = Object.assign({}, v, {title:'미시행 — 이송·병실PT 모두 하지 않음'});
   if(diseases.length===1 && ids[0]==='cdiff' && ph.cdiff==='diarrhea') v = Object.assign({}, v, {title:'설사 중 — 병실PT만 · 작업·연하·언어 보류'});
   if(diseases.length===1 && ids[0]==='scabies') v = Object.assign({}, v, {title: ph.scabies==='iso'?'미시행 — 격리해제 전 (이송·병실PT 모두 안 함)':ph.scabies==='released'?'치료실 이송 가능 — 옴 격리해제 후':v.title});
-  if(diseases.length===1 && ids[0]==='covid') v = Object.assign({}, v, {title: ph.covid==='early'?'미시행 — 확진 후 5일 이내 (이송·병실PT 모두 안 함)':ph.covid==='late'?'확진 5일 경과 — 격리상태 확인 후 치료실 조건부':v.title});
-  if(diseases.length===1 && ids[0]==='flu') v = Object.assign({}, v, {title: ph.flu==='fever'?'미시행 — 발열 중 (이송·병실PT 모두 안 함)':ph.flu==='nofever'?'발열 없음 — 격리상태 확인 후 치료실 조건부':v.title});
+  if(diseases.length===1 && (ids[0]==='covid'||ids[0]==='flu')) v = Object.assign({}, v, {title: ph[ids[0]]==='fever'?'미시행 — 격리 중 발열 (이송·병실PT 모두 안 함)':ph[ids[0]]==='nofever'?'격리 중 발열 없음 — 병실PT만 · 작업·연하·언어 보류':v.title});
   if(diseases.length===1 && ids[0]==='cre') v = Object.assign({}, v, {title:'입원 병실PT만 검토 — 작업·연하·언어 미시행'});
-  const symCond = decision.status==='CONDITIONAL' && diseases.some(d=>phaseBase(d)==='CONDITIONAL_SYMPTOM');
+  const respIso = diseases.some(d=>(d.id==='covid'||d.id==='flu') && (state.phase||{})[d.id]);
   /* v1.55: 독감도 「치료실 이송 가능」 + 증상 한 줄 */
-  const SL = {HOLD:'보류', WARD_ONLY:'병실PT만', CONDITIONAL:'치료실 가능', CONDITIONAL_SYMPTOM:'증상 확인'};
+  const SL = {HOLD:'보류', WARD_ONLY:'병실PT만', CONDITIONAL:'치료실 가능'};
   const reasonList = diseases.map(d=>`<li>${nurseReason(d)}${diseases.length>1?` <b>[${SL[phaseBase(d)]||SL[baseStatusOf(d)]||''}]</b>`:''}</li>`).join('');
   /* v1.58/v1.64: VRE 병실PT만 + RH 예외 · 배너는 ward 톤 · tip 「단,」 없음 */
   const vreTitle = null; // v1.66: 구 「병실PT만 + RH만」 배너 폐기
   /* v1.67: 결과 배너 안 tip은 흰 글씨(파란·주황 배너 모두 가독) */
   const tipColor = 'margin-top:6px;color:#fff;font-weight:600;opacity:.95;';
-  const branch = symCond ? `<div class="amber-note" style="${tipColor}">⚠ 발열 없음 · 격리 중(증상 발현 후 5일) 병실PT 우선. 해제·마스크 유지 시 치료실 조건부. 다시 발열하면 미시행</div>` : '';
+  const branch = respIso ? `<div class="amber-note" style="${tipColor}">ℹ 격리 중 기준 판정입니다. 격리해제 후 PT·OT·ST·SW 치료실 치료를 검토합니다. 격리기간은 주치의 판단입니다.</div>` : '';
   let vreTip = '';
   if(ids.includes('vre')){
     if(decision.status==='CONDITIONAL' && state.admit==='rh') vreTip = `<div class="amber-note" style="${tipColor}">RH 입원 · PT 111 우선(운동치료실 문의·컨펌) · OT·ST·SW 독립 치료실 · 외래는 치료실</div>`;
@@ -2042,7 +2037,7 @@ function renderResult(){
     const meta = STATUS_META[decision.status];
     const vreOtherDoc = diseases.some(d=>d.id==='vre') && state.admit==='other';
     const PLACE = {CONDITIONAL:'치료실 처방 가능', WARD_ONLY:'병실PT 처방', HOLD:'처방 보류'};
-    const docSym = diseases.some(d=>phaseBase(d)==='CONDITIONAL_SYMPTOM');
+    const docResp = diseases.some(d=>(d.id==='covid'||d.id==='flu') && (state.phase||{})[d.id]);
     const docNotx = decision.status==='HOLD' && notxSelected();
     const short = p=>p.label.split('(')[0].trim()==='연하치료'?'연하치료':p.label.split('(')[0].trim();
     const grid = decision.perPart.map(({part,result})=>{
@@ -2056,7 +2051,7 @@ function renderResult(){
     const reasons = decision.perPart.map(({part,result})=>`
       <div class="part-status-row">
         ${result.status==='CONDITIONAL'?'<span class="status-pill pill-conditional">치료실 가능</span>':statusPillHTML(result.status)}
-        <div class="txt"><b>${short(part)}</b><small>${result.status==='CONDITIONAL'?(docSym?'치료실 처방 가능 (증상 확인)':'치료실 처방 가능'):result.title}</small></div>
+        <div class="txt"><b>${short(part)}</b><small>${result.status==='CONDITIONAL'?'치료실 처방 가능':result.title}</small></div>
       </div>`).join('');
     const groups = {CONDITIONAL:[],WARD_ONLY:[],HOLD:[]};
     decision.perPart.forEach(({part,result})=>{ (groups[result.status]||groups.HOLD).push(short(part)); });
@@ -2116,7 +2111,7 @@ function renderResult(){
     <div class="card">
       <div class="section-title"><span class="ico">1</span>결과 설명</div>
       <!-- v1.74: 파트별 상태는 상단 그리드 한 곳에서만 -->
-      ${(docSym && decision.status==='CONDITIONAL')?'<div style="margin-top:6px;color:#b45309;font-weight:600;">⚠ 발열 없음 · 격리 중(증상 발현 후 5일) 병실PT 우선. 해제·마스크 유지 시 치료실 조건부. 다시 발열하면 미시행</div>':''}
+      ${docResp?'<div style="margin-top:6px;color:#b45309;font-weight:600;">ℹ 격리 중 기준 판정입니다. 격리해제 후 PT·OT·ST·SW 치료실 처방을 검토합니다. 격리기간은 주치의 판단입니다.</div>':''}
       ${showVreTip?'<div style="margin-top:6px;color:#b45309;font-weight:600;">⚠ RH 입원 · 치료실 가능(PT 111 우선 · 운동치료실 문의·컨펌)</div>':''}
       <p class="hint">${banner.desc}</p>
     </div>
@@ -2494,6 +2489,7 @@ if('serviceWorker' in navigator){
 </html>
 
 
+<!-- 2.11: 독감·COVID = 격리 중 가정, 발열 → 미시행, 발열 없음 → 병실PT만(OT·ST·SW 보류), 해제 후 치료실 검토. 격리기간 주치의 판단. -->
 <!-- 2.10: RSV = 접촉+비말주의, 격리 중 병실PT만 (OT·ST·SW 보류), 해제 후 치료실 조건부. -->
 <!-- 2.9: C. difficile 설사 중 = PT 병실PT, OT·ST·SW 보류 (설사 여부 질문). -->
 <!-- 2.8: 설정 창 배지 버튼 정리. COVID-19 확진 5일 경과 = 격리상태 확인 후 치료실 조건부 검토(병실PT 우선 아님). -->

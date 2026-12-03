@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rehab-infection-check-2.10';
+const CACHE_NAME = 'rehab-infection-check-2.11';
 // 같은 주소(mattkim91.github.io)를 쓰는 다른 앱의 캐시는 건드리지 않도록 이 앱 캐시만 구분한다.
 const CACHE_PREFIX = 'rehab-infection-check-';
 const ASSETS = [
