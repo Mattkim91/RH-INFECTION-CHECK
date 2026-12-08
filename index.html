@@ -1123,8 +1123,11 @@ function decideForPart(diseases, part){
     /* v1.73: 동급이면 VRE(행정 구분) 대신 실제 제한 질환을 제목에 */
     else if(r.status===worst.status && worst.disease.id==='vre' && r.disease.id!=='vre') worst = r;
   }
+  /* v2.13: 보류·미시행이 함께 있으면 「미시행」을 제목으로 (어차피 치료하지 않으므로 보류로 읽히지 않게) */
+  const isNotx = r=>r.status==='HOLD' && (r.title||'').indexOf('미시행')>-1;
+  if(worst.status==='HOLD' && !isNotx(worst)){ const nx = perDisease.find(isNotx); if(nx) worst = nx; }
   const sn = d=>d.short||d.label;
-  const worstRs = perDisease.filter(r=>r.status===worst.status);
+  const worstRs = perDisease.filter(r=>r.status===worst.status && (worst.status!=='HOLD' || isNotx(r)===isNotx(worst)));
   const worstDiseases = worstRs.map(r=>sn(r.disease));
 
   const multi = diseases.length > 1;
@@ -1338,9 +1341,13 @@ function progressHTML(){
   return html;
 }
 
-const APP_VERSION = '2.12';
+const APP_VERSION = '2.13';
 /* v2.6: 업데이트 내역 — 2.5부터 쌓는다. 새 버전은 맨 위에 추가. rule:true = 판정 기준이 바뀐 버전 */
 const CHANGELOG = [
+  {v:'2.13', date:'2026.12.08', rule:false, items:[
+    '미시행 질환과 확인 전 보류 질환을 함께 선택하면 제목을 「미시행」으로 보여줍니다(예: RSV + 표에 없는 감염 → 작업·연하·언어 미시행). 판정 등급은 그대로입니다.',
+    '미시행 결과의 요약 칸 보호구 줄을 「치료 미시행(재개 시 확인)」으로 맞췄습니다.',
+  ]},
   {v:'2.12', date:'2026.12.07', rule:true, items:[
     '안내문 최종본(2026.12.03)에 맞췄습니다. 작업·연하·언어는 병실방문치료가 없어, 치료실 내원이 제한된 상태(RSV·CDI 격리 중, 독감·COVID 발열 없음 등)에서는 보류가 아니라 미시행입니다.',
     'C. difficile는 설사 여부 대신 격리 상태(격리 중(설사 등 증상) / 격리해제)를 묻습니다. 격리해제 시 치료실 치료 가능.',
@@ -1991,7 +1998,7 @@ function therapySummaryHTML(decision){
   const title = decision.title||'';
   const verdict = s==='CONDITIONAL'?'치료 가능(조건 확인)':s==='WARD_ONLY'?(title.indexOf('우선')>-1?'병실PT 우선':title.indexOf('검토')>-1?'병실PT만 검토':'병실PT만'):((title.indexOf('미시행')>-1)?'미시행':'보류');
   const place = s==='CONDITIONAL'?'치료실':s==='WARD_ONLY'?'환자 병실(침상)':'치료하지 않음 — 담당의 확인';
-  const ppe = s==='HOLD'?'치료 보류(재개 시 확인)':(decision.ppeTag||'표준주의');
+  const ppe = s==='HOLD'?((title.indexOf('미시행')>-1)?'치료 미시행(재개 시 확인)':'치료 보류(재개 시 확인)'):(decision.ppeTag||'표준주의');
   return `<div class="card summary3" style="padding:10px 12px;">
     <div class="section-title" style="margin-bottom:4px;">요약</div>
     <div><b>판정</b> · ${verdict}</div>
@@ -2511,6 +2518,7 @@ if('serviceWorker' in navigator){
 </html>
 
 
+<!-- 2.13: 미시행+보류 동시 선택 시 미시행 우선 표시, 요약 보호구 문구. -->
 <!-- 2.12: 안내문(2026.12.03) 동기화 — OT·ST·SW 미시행, CDI 격리 상태, 표에 없는 감염 보류, 마스크 착용 하 치료실, RSV 안면보호구. -->
 <!-- 2.11: 독감·COVID = 격리 중 가정, 발열 → 미시행, 발열 없음 → 병실PT만(OT·ST·SW 보류), 해제 후 치료실 검토. 격리기간 주치의 판단. -->
 <!-- 2.10: RSV = 접촉+비말주의, 격리 중 병실PT만 (OT·ST·SW 보류), 해제 후 치료실 조건부. -->
