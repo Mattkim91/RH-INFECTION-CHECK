@@ -1139,9 +1139,16 @@ function decideForPart(diseases, part){
   /* v1.74: 전체가 보류·미시행이면 다른 질환의 보호자 보호구·이동 문장도 제외 */
   const skipLine = line=> worst.status==='HOLD' && (line.indexOf('보호자·간병인·이송요원')>-1 || line.indexOf('환자 이동은')===0 || line.includes(COMMON));
   /* v2.3: 타과 VRE의 「치료실 치료 가능」 안내가 더 제한적인 질환(결핵·COVID 등)의 결과에 섞이지 않게 함 */
+  /* v2.14: 덜 제한적인 질환의 치료 장소 문장(치료실 가능 등)은 더 제한적인 판정에 섞지 않음 — 보호자·이동 안내만 유지 */
+  const keepAlways = line=> line.indexOf('보호자·간병인·이송요원')>-1 || line.indexOf('환자 이동은')===0;
+  /* v2.14: VRE(RH 입원) PT는 111병동재활치료실 우선 — 다른 질환의 「운동치료실에서 치료」 문장과 충돌하지 않게 */
+  const vreRhPt = part && part.id==='pt' && state.admit==='rh' && perDisease.some(r=>r.disease.id==='vre' && r.status===worst.status);
   perDisease.filter(r=>!(r.disease.id==='vre' && STATUS_PRIORITY[r.status] < STATUS_PRIORITY[worst.status])).forEach(r=>{
+    const looser = STATUS_PRIORITY[r.status] < STATUS_PRIORITY[worst.status];
     r.location.forEach(line=>{
       if(skipLine(line)) return;
+      if(looser && !keepAlways(line)) return;
+      if(vreRhPt && r.disease.id!=='vre' && line.indexOf('운동치료실에서 다른 환자와')===0) return;
       /* v1.73: 공통 보호구 문장은 한 번만 */
       if(line.includes(COMMON)){ hasCommon = true; line = line.replace(COMMON,'').trim(); if(!line) return; }
       if(!locSet.includes(line)) locSet.push(line);
@@ -1341,9 +1348,13 @@ function progressHTML(){
   return html;
 }
 
-const APP_VERSION = '2.13';
+const APP_VERSION = '2.14';
 /* v2.6: 업데이트 내역 — 2.5부터 쌓는다. 새 버전은 맨 위에 추가. rule:true = 판정 기준이 바뀐 버전 */
 const CHANGELOG = [
+  {v:'2.14', date:'2026.12.15', rule:false, items:[
+    '여러 질환을 함께 선택했을 때 「치료 장소」 안내에 덜 제한적인 질환의 「치료실 가능」 문장이 섞이던 문제를 고쳤습니다(예: CRE + MRSA 병실PT만 판정에 「운동치료실에서 치료」 문장). 판정 등급은 그대로입니다.',
+    'VRE(RH 입원) + C. difficile(격리해제)처럼 함께 고른 경우, PT 치료 장소를 「111병동재활치료실 우선 · 운동치료실은 문의·컨펌 후」로 일관되게 안내합니다.',
+  ]},
   {v:'2.13', date:'2026.12.08', rule:false, items:[
     '미시행 질환과 확인 전 보류 질환을 함께 선택하면 제목을 「미시행」으로 보여줍니다(예: RSV + 표에 없는 감염 → 작업·연하·언어 미시행). 판정 등급은 그대로입니다.',
     '미시행 결과의 요약 칸 보호구 줄을 「치료 미시행(재개 시 확인)」으로 맞췄습니다.',
@@ -2518,6 +2529,7 @@ if('serviceWorker' in navigator){
 </html>
 
 
+<!-- 2.14: 복수 질환 치료 장소 문장 통합 정리(덜 제한적 질환의 치료실 가능 문장 제외, VRE RH PT 111 우선 일관). -->
 <!-- 2.13: 미시행+보류 동시 선택 시 미시행 우선 표시, 요약 보호구 문구. -->
 <!-- 2.12: 안내문(2026.12.03) 동기화 — OT·ST·SW 미시행, CDI 격리 상태, 표에 없는 감염 보류, 마스크 착용 하 치료실, RSV 안면보호구. -->
 <!-- 2.11: 독감·COVID = 격리 중 가정, 발열 → 미시행, 발열 없음 → 병실PT만(OT·ST·SW 보류), 해제 후 치료실 검토. 격리기간 주치의 판단. -->
