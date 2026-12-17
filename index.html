@@ -792,7 +792,7 @@ const DISEASES = [
   {id:'covid', short:'COVID-19', aliases:['코로나','COVID','COVID19','SARS'], label:'COVID-19', precaution:'droplet',
     base:'WARD_ONLY_COVID',
     special:true,
-    note:'비말주의. 격리 중 기준(Influenza와 동일): 증상 발현 후 3일까지는 어떤 형태로든 재활치료 미시행. 4일째부터 발열(37.5℃ 이상) 있으면 미시행, 발열 없으면 PT는 병실PT(bedside), OT·ST는 독립된 공간에서 치료, 연하치료(SW)는 격리해제 후 시작. 격리해제 후 마스크 착용 하에 PT·OT·ST·SW 치료실 치료 검토. 격리기간은 임상증상에 따라 진료의가 사례별로 판단합니다(환자마다 다름). 격리해제 시 f/u 검사는 필요하지 않습니다.'},
+    note:'비말주의. 격리 중 기준(Influenza와 동일): 증상 발현 후 3일까지는 어떤 형태로든 재활치료 미시행. 4일째부터 발열(37.5℃ 이상) 있으면 미시행, 발열 없으면 PT는 병실PT(bedside), OT·ST는 독립된 공간에서 치료, 연하치료(SW)는 격리해제 후 시작. 격리해제 후 마스크 착용 하에 PT·OT·ST·SW 치료실 치료 검토. 격리기간은 임상증상에 따라 진료의가 사례별로 판단합니다(환자마다 다름). 무증상 확진은 검사일부터 세고, 이후 증상이 생기면 증상 발현일부터 다시 셉니다. 격리해제 시 f/u 검사는 필요하지 않습니다.'},
   {id:'flu', short:'Influenza', aliases:['독감','influenza','flu'], label:'Influenza (독감 A·B형 등)', precaution:'droplet',
     base:'WARD_ONLY_FLU',
     note:'비말주의. 격리 중 기준: 증상 발현 후 3일까지는 어떤 형태로든 재활치료 미시행. 4일째부터 발열(37.5℃ 이상) 있으면 미시행, 발열 없으면 PT는 병실PT(bedside), OT·ST는 독립된 공간에서 치료, 연하치료(SW)는 격리해제 후 시작. 격리해제 후 마스크 착용 하에 PT·OT·ST·SW 치료실 치료 검토. 격리기간은 증상 발현 후 5일이 기본이지만 환자 상태에 따라 조정될 수 있으며 주치의가 판단합니다. 격리해제 시 f/u 검사는 필요하지 않습니다.'},
@@ -803,7 +803,7 @@ const DISEASES = [
   {id:'rsv', short:'RSV', aliases:['RSV','호흡기세포융합'], label:'RSV (호흡기세포융합바이러스)', precaution:'contact_droplet',
     base:'WARD_ONLY_RSV',
     special:true,
-    note:'비말+접촉주의(질병기간), 마스크 착용. 격리는 지역사회 유행 시 주치의 판단에 따른 선택적 격리입니다(중앙지침). 격리 중에는 병실PT만 검토하고 치료실 내원은 미시행, 작업·연하·언어 미시행. 직원: 일반(수술용) 마스크, 환자·환경 접촉 시 일회용 가운·장갑 / 환자: 일반 마스크. 에어로졸 발생 처치(호흡재활·기침 유발 등) 시 KF94 이상 마스크와 안면보호구. 격리해제 후 PT·OT·ST·SW 치료실 치료 가능(f/u 검사 불필요). 모호하면 감염관리팀 확인.'},
+    note:'비말+접촉주의(질병기간), 마스크 착용. 격리는 지역사회 유행 시 주치의 판단에 따른 선택적 격리입니다(중앙지침). 격리 중에는 병실PT만 검토하고 치료실 내원은 미시행, 작업·연하·언어 미시행. 격리하지 않은 확진 환자는 발열이 없으면 치료실 내 독립된 공간에서 PT·OT·ST·SW 치료(가급적 마지막 순서), 발열(37.5℃ 이상) 시 보류. 직원: 일반(수술용) 마스크, 환자·환경 접촉 시 일회용 가운·장갑 / 환자: 일반 마스크. 에어로졸 발생 처치(호흡재활·기침 유발 등) 시 KF94 이상 마스크와 안면보호구. 격리해제 후 PT·OT·ST·SW 치료실 치료 가능(f/u 검사 불필요). 모호하면 감염관리팀 확인.'},
   {id:'rota_noro', short:'로타노로', aliases:['로타','로타바이러스','rotavirus','노로','노로바이러스','norovirus','로타·노로'], label:'로타·노로바이러스', precaution:'contact',
     base:'CONDITIONAL',
     note:'접촉주의(중앙지침 심평원 격리실 대상 \'로타·노로바이러스 등\'). 직원 장갑·긴팔 가운, 손위생은 가급적 물과 비누(노로는 알코올 손소독제 효과가 낮을 수 있음). 설사·구토 지속 시 담당의·감염관리팀 확인, 증상 조절되면 치료실 조건부 치료.'},
@@ -866,8 +866,9 @@ const state = {
 };
 /* v2.5: 상태에 따라 판정이 갈리는 질환 (Matt 결정 2026-11-28) */
 const PHASE_Q = {
-  covid:{title:'COVID-19 증상 발현일·발열 (격리 중)', desc:'격리 중인 환자 기준입니다(격리기간은 임상증상에 따라 진료의가 사례별로 판단). 증상 발현 후 일수와 현재 발열(37.5℃ 이상)을 선택하세요.', opts:[['early','증상 발현 후 3일 이내','#B91C1C'],['fever','4일째 이후 · 발열 있음 (37.5℃ 이상)','#B91C1C'],['nofever','4일째 이후 · 발열 없음 (37.5℃ 미만)','#0F766E']], pill:{early:'COVID 발현 3일 이내',fever:'COVID 4일째+ 발열',nofever:'COVID 4일째+ 발열 없음'}},
+  covid:{title:'COVID-19 증상 발현일·발열 (격리 중)', desc:'격리 중인 환자 기준입니다(격리기간은 임상증상에 따라 진료의가 사례별로 판단). 증상 발현 후 일수와 현재 발열(37.5℃ 이상)을 선택하세요. 무증상 확진은 검사일부터 세고, 이후 증상이 생기면 증상 발현일부터 다시 셉니다.', opts:[['early','증상 발현(무증상: 검사일) 후 3일 이내','#B91C1C'],['fever','4일째 이후 · 발열 있음 (37.5℃ 이상)','#B91C1C'],['nofever','4일째 이후 · 발열 없음 (37.5℃ 미만)','#0F766E']], pill:{early:'COVID 발현 3일 이내',fever:'COVID 4일째+ 발열',nofever:'COVID 4일째+ 발열 없음'}},
   flu:{title:'Influenza 증상 발현일·발열 (격리 중)', desc:'격리 중인 환자 기준입니다(격리 기본: 증상 발현 후 5일, 환자 상태에 따라 조정). 증상 발현 후 일수와 현재 발열(37.5℃ 이상)을 선택하세요.', opts:[['early','증상 발현 후 3일 이내','#B91C1C'],['fever','4일째 이후 · 발열 있음 (37.5℃ 이상)','#B91C1C'],['nofever','4일째 이후 · 발열 없음 (37.5℃ 미만)','#0F766E']], pill:{early:'독감 발현 3일 이내',fever:'독감 4일째+ 발열',nofever:'독감 4일째+ 발열 없음'}},
+  rsv:{title:'RSV 격리 여부·발열', desc:'RSV는 지역사회 유행 시 주치의 판단에 따른 선택적 격리입니다. 확진 환자의 현재 격리 여부와 발열(37.5℃ 이상)을 선택하세요. 격리해제된 환자는 치료실 치료가 가능합니다.', opts:[['iso','격리 중','#B45309'],['open_fever','격리 안 함 · 발열 있음 (37.5℃ 이상)','#B91C1C'],['open','격리 안 함 · 발열 없음 (37.5℃ 미만)','#0F766E']], pill:{iso:'RSV 격리 중',open_fever:'RSV 비격리 · 발열',open:'RSV 비격리 · 발열 없음'}},
   cdiff:{title:'C. difficile 격리 상태', desc:'설사 등 증상으로 격리 중인지 선택하세요. 격리해제는 증상 소실 시 의사 판단입니다.', opts:[['diarrhea','격리 중 (설사 등 증상)','#B45309'],['nodiarrhea','격리해제','#0F766E']], pill:{diarrhea:'CDI 격리 중',nodiarrhea:'CDI 격리해제'}},
   scabies:{title:'옴 격리해제 여부', desc:'치료제 도포 후 24시간 경과 시 격리해제(가피성 옴은 의사 판단).', opts:[['iso','격리 중 (해제 전)','#B91C1C'],['released','격리해제됨','#0F766E']], pill:{iso:'옴 격리 중',released:'옴 격리해제'}},
 };
@@ -875,6 +876,7 @@ function phaseBase(d){
   const p = (state.phase||{})[d.id];
   if(d.id==='covid') return p==='early'?'NOTX_COVID_EARLY':p==='fever'?'NOTX_COVID':p==='nofever'?'WARD_ONLY_COVID':'PHASE_UNSET';
   if(d.id==='flu') return p==='early'?'NOTX_FLU_EARLY':p==='fever'?'NOTX_FLU':p==='nofever'?'WARD_ONLY_FLU':'PHASE_UNSET';
+  if(d.id==='rsv') return p==='iso'?'WARD_ONLY_RSV':p==='open_fever'?'HOLD_RSV_FEVER':p==='open'?'CONDITIONAL_RSV_OPEN':'PHASE_UNSET';
   if(d.id==='cdiff') return p==='diarrhea'?'WARD_ONLY_CDI':p==='nodiarrhea'?'CONDITIONAL':'PHASE_UNSET';
   if(d.id==='scabies') return p==='iso'?'NOTX_SCABIES':p==='released'?'CONDITIONAL_SCABIES':'PHASE_UNSET';
   return d.base;
@@ -896,9 +898,12 @@ const STATUS_PRIORITY = {CONDITIONAL:1, WARD_ONLY:2, HOLD:3};
 
 /* v2.16: COVID-19도 Influenza와 같은 단계로 판정 (Matt 결정 2026-12-17) — 증상 발현 3일 이내 미시행 · 4일째 이후 발열 미시행 · 발열 없음 PT 병실PT·OT·ST 독립 공간·연하 격리해제 후 */
 const RESP_NM = {flu:'Influenza', covid:'COVID-19'};
-const RESP_ISO = {flu:'격리기간은 증상 발현 후 5일이 기본이지만 환자 상태에 따라 조정될 수 있으며 주치의가 판단합니다.', covid:'격리기간은 임상증상에 따라 진료의가 사례별로 판단하므로 환자마다 다릅니다.'};
+const RESP_ISO = {flu:'격리기간은 증상 발현 후 5일이 기본이지만 환자 상태에 따라 조정될 수 있으며 주치의가 판단합니다.', covid:'격리기간은 임상증상에 따라 진료의가 사례별로 판단하므로 환자마다 다릅니다. 무증상 확진은 검사일부터 세고, 이후 증상이 생기면 증상 발현일부터 다시 셉니다.'};
 function isResp(d){ return !!d && (d.id==='flu'||d.id==='covid'); }
 function respNofever(ids){ const ph=state.phase||{}; return ids.filter(i=>(i==='flu'||i==='covid') && ph[i]==='nofever'); }
+/* v2.17: 격리하지 않은 RSV 확진 — 발열 없으면 치료실 독립 공간, 발열 시 보류 (Matt 결정 2026-12-17) */
+function rsvOpen(d){ return !!d && d.id==='rsv' && (state.phase||{}).rsv==='open'; }
+const RSV_OPEN_PPE='환자는 마스크, 직원은 일반(수술용) 마스크와 환자·환경 접촉 시 일회용 가운·장갑, 에어로졸 발생 처치(호흡재활·기침 유발 등) 시 KF94 이상 마스크와 안면보호구를 착용합니다.';
 function respCase(kind, d){
   const nm=RESP_NM[d.id], iso=RESP_ISO[d.id];
   if(kind==='ward') return {status:'WARD_ONLY', title:`병실PT만 (${nm} · 4일째 이후 · 발열 없음)`,
@@ -988,6 +993,14 @@ function decideOne(d, part){
     case 'WARD_ONLY_RSV':
       result = {status:'WARD_ONLY', title:'병실PT만 검토 (RSV · 비말+접촉주의 · 격리 중)',
         desc:'RSV(비말+접촉주의) 격리 중에는 병실PT만 검토하고 치료실 내원은 하지 않습니다. 직원은 일반(수술용) 마스크와 환자·환경 접촉 시 일회용 가운·장갑, 환자는 일반 마스크를 적용합니다. 작업·연하·언어는 병실방문치료를 운영하지 않아 미시행입니다. 격리해제 후 PT·OT·ST·SW 치료실 치료가 가능하며, 해제 여부는 담당의·감염관리팀 확인.'};
+      break;
+    case 'CONDITIONAL_RSV_OPEN':
+      result = {status:'CONDITIONAL', title:'독립된 공간에서 치료 (RSV · 격리 안 함 · 발열 없음)',
+        desc:'RSV 확진이지만 격리하지 않은 환자(주치의 판단)는 치료실 치료가 가능합니다. 치료실 내 독립된 공간에서 다른 환자와 공간·시간을 분리하고, 가급적 마지막 순서로 배정합니다. '+RSV_OPEN_PPE+' 발열(37.5℃ 이상)이 생기면 치료를 보류합니다.'};
+      break;
+    case 'HOLD_RSV_FEVER':
+      result = {status:'HOLD', title:'치료 보류 (RSV · 격리 안 함 · 발열)',
+        desc:'격리하지 않은 RSV 확진 환자라도 발열(37.5℃ 이상) 중에는 치료를 보류합니다. 발열이 없어지면 치료실 내 독립된 공간에서 치료를 검토합니다. 발열이 지속되면 담당의 확인.'};
       break;
     case 'HOLD_UNLISTED':
       result = {status:'HOLD', title:'확인 전 치료 보류 (표에 없는 감염 · 감염관리팀 문의)',
@@ -1116,7 +1129,10 @@ function decideOne(d, part){
   }else if(result.status==='CONDITIONAL'){
     if(d.id==='cdiff') loc.push('격리해제 상태입니다. 치료실 치료가 가능합니다(물·비누 손위생, 접촉면·장비는 아포 유효 소독).');
     if(d.id==='scabies') loc.push('격리해제 후 치료실 치료를 검토합니다. 음성검사는 필요하지 않으며, 가피성 옴은 의사 판단입니다.');
-    if(hasWard){
+    if(rsvOpen(d)) loc.push('RSV 확진 · 격리 안 함 · 발열 없음 — 치료실 내 독립된 공간에서 다른 환자와 공간·시간을 분리하고 가급적 마지막 순서로 배정합니다. 환자는 마스크를 착용합니다. 다시 발열(37.5℃ 이상)하면 보류합니다.');
+    if(hasWard && rsvOpen(d)){
+      loc.push('운동치료실 내 독립된 공간을 사용합니다(어려우면 병실PT 대안).');
+    }else if(hasWard){
       loc.push('운동치료실에서 다른 환자와 시간·공간을 분리해 치료합니다(어려우면 병실PT 대안).');
     }else{
       loc.push(`${part.label}는 병실방문치료 프로그램을 운영하지 않으므로, 치료실 내원이 허용된 경우 독립된 치료공간에서 시행합니다.`);
@@ -1151,7 +1167,7 @@ function decideForPart(diseases, part){
     /* v1.73: 동급이면 VRE(행정 구분) 대신 실제 제한 질환을 제목에 */
     else if(r.status===worst.status && worst.disease.id==='vre' && r.disease.id!=='vre') worst = r;
     /* v2.15: 같은 조건부라도 Influenza·COVID-19(4일째 이후·발열 없음)의 「독립된 공간」 기준을 제목으로 */
-    if(r.status===worst.status && r.status==='CONDITIONAL' && isResp(r.disease)) worst = r;
+    if(r.status===worst.status && r.status==='CONDITIONAL' && (isResp(r.disease) || (rsvOpen(r.disease) && !isResp(worst.disease)))) worst = r;
   }
   /* v2.13: 보류·미시행이 함께 있으면 「미시행」을 제목으로 (어차피 치료하지 않으므로 보류로 읽히지 않게) */
   const isNotx = r=>r.status==='HOLD' && (r.title||'').indexOf('미시행')>-1;
@@ -1379,9 +1395,13 @@ function progressHTML(){
   return html;
 }
 
-const APP_VERSION = '2.16';
+const APP_VERSION = '2.17';
 /* v2.6: 업데이트 내역 — 2.5부터 쌓는다. 새 버전은 맨 위에 추가. rule:true = 판정 기준이 바뀐 버전 */
 const CHANGELOG = [
+  {v:'2.17', date:'2026.12.17', rule:true, items:[
+    'RSV를 선택하면 격리 여부와 발열을 묻습니다. 격리 중은 기존대로 병실PT만(작업·연하·언어 미시행), 격리하지 않은 확진은 발열이 없으면 치료실 내 독립된 공간에서 PT·OT·ST·SW 치료(가급적 마지막 순서·환자 마스크), 발열(37.5℃ 이상) 시 보류합니다.',
+    'COVID-19 무증상 확진은 검사일부터 3일을 세고, 이후 증상이 생기면 증상 발현일부터 다시 셉니다.'
+  ]},
   {v:'2.16', date:'2026.12.17', rule:true, items:[
     'COVID-19를 Influenza와 같은 기준으로 바꿨습니다. 증상 발현 후 3일까지 미시행, 4일째부터 발열(37.5℃ 이상) 있으면 미시행, 없으면 물리치료는 병실PT, 작업·언어는 독립된 공간, 연하치료는 격리해제 후 시작합니다. 격리기간은 진료의 판단(환자마다 다름).',
     '기타 비말주의(백일해·hMPV 등)는 격리 중 물리치료 병실PT만 검토, 작업·연하·언어는 미시행으로 바꿨습니다(이전: 확인 전 보류).',
@@ -1850,7 +1870,7 @@ function buildConditions(diseases, role, decision){
   ['flu','covid'].filter(i=>ids.includes(i)).forEach(i=>extras.push(RESP_NM[i]+': 증상 발현 후 3일까지 미시행. 4일째부터 발열(37.5℃ 이상) 있으면 미시행, 없으면 PT는 병실PT, OT·ST는 독립된 공간에서 치료, 연하는 격리해제 후 시작. 격리해제 후 마스크 착용 하에 PT·OT·ST·SW 치료실 치료 검토. '+RESP_ISO[i]));
   if(ids.includes('rota_noro')) extras.push('로타·노로: 손위생은 가급적 물과 비누(노로는 알코올 효과 낮을 수 있음), 접촉면·장비 소독.');
   if(ids.includes('cdiff')) extras.push('C. difficile: 손위생은 물과 비누(마이크로쉴드), 접촉면·장비는 5000ppm 바이오스팟·엔지셉트플러스 와입스 등 아포 유효 소독제(병실 바닥은 1:10 락스).');
-  if(ids.includes('rsv')) extras.push('RSV: 비말+접촉주의(질병기간), 마스크 착용. 격리 중 병실PT만, 격리해제 후 PT·OT·ST·SW 치료실 치료 가능. 직원 일반(수술용) 마스크 + 접촉 시 일회용 가운·장갑. 에어로졸 발생 처치 시 KF94 이상 마스크·안면보호구.');
+  if(ids.includes('rsv')) extras.push('RSV: 비말+접촉주의(질병기간), 마스크 착용. 격리 중 병실PT만, 격리해제 후 PT·OT·ST·SW 치료실 치료 가능. 격리하지 않은 확진(주치의 판단)은 발열 없으면 치료실 독립 공간·가급적 마지막 순서, 발열(37.5℃ 이상) 시 보류. 직원 일반(수술용) 마스크 + 접촉 시 일회용 가운·장갑. 에어로졸 발생 처치 시 KF94 이상 마스크·안면보호구.');
   if(ids.includes('other_airborne')) extras.push('기타 공기주의(수두·홍역·파종성 대상포진): 표에 없는 감염 → 확인 전 보류, 감염관리팀 문의. 직원 N95(동급)·Fit check.');
   if(ids.includes('other_droplet')) extras.push('기타 비말주의(백일해·hMPV 등): 격리 중 병실PT만 검토, 작업·연하·언어 미시행. 격리해제 후 치료실 치료 검토. 환자 마스크·기침예절.');
   if(ids.some(i=>['flu','covid','rsv','other_droplet'].includes(i))) extras.push('외래 호흡기 바이러스 환자: 가급적 마지막 순서로 배정하고 원내 체류 시간을 짧게, 물리적 차단(커튼) 유지.');
@@ -1934,6 +1954,9 @@ function nurseReason(d){
   if(isResp(d) && p==='early') return (d.id==='flu'?'독감':'COVID-19')+' · 증상 발현 후 3일 이내 — 병실PT 포함 모든 재활치료 미시행';
   if(isResp(d) && p==='fever') return (d.id==='flu'?'독감':'COVID-19')+' · 4일째 이후 발열(37.5℃ 이상) — 병실PT 포함 모든 재활치료 미시행. 격리해제 후 마스크 착용 하에 치료실 검토';
   if(isResp(d) && p==='nofever') return (d.id==='flu'?'독감':'COVID-19')+' 비말주의 · 4일째 이후 발열 없음 — PT는 병실PT, 작업·언어는 독립된 공간에서 치료, 연하는 격리해제 후 시작. 격리해제 후 마스크 착용 하에 치료실 검토';
+  if(d.id==='rsv' && p==='iso') return 'RSV 비말+접촉주의 · 격리 중 — 병실PT만(작업·연하·언어 미시행). 격리해제 후 치료실 치료 가능';
+  if(d.id==='rsv' && p==='open') return 'RSV 확진 · 격리 안 함 · 발열 없음 — 치료실 이송 가능(독립 공간·가급적 마지막 순서·환자 마스크)';
+  if(d.id==='rsv' && p==='open_fever') return 'RSV 확진 · 격리 안 함 · 발열(37.5℃ 이상) — 이송·치료 보류. 발열 없어지면 치료실 독립 공간 검토';
   if(d.id==='cdiff' && p==='diarrhea') return 'CDI 접촉주의(아포) · 격리 중(설사 등 증상) — 병실PT만 검토, 작업·연하·언어 미시행';
   if(d.id==='cdiff' && p==='nodiarrhea') return 'CDI 접촉주의(아포) · 격리해제 — 치료실 이송 가능';
   if(d.id==='scabies' && p==='iso') return '옴 · 격리해제 전 — 병실PT 포함 모든 재활치료 미시행. 치료 시작 24시간 경과 시 해제(가피성 옴은 의사 판단)';
@@ -1952,7 +1975,7 @@ function nurseCondLines(ids){
   // v1.49: 간호 — 치료실 조건 사실 요약(2~4줄, 지시형 아님)
   const L=[];
   if(ids.includes('flu')||ids.includes('covid')) L.push('독감·COVID-19: 격리해제 후 치료실 치료. 격리기간은 주치의 판단');
-  if(ids.includes('rsv')||ids.includes('other_droplet')) L.push((ids.includes('rsv')?'RSV':'기타 비말주의')+': 격리 중 병실PT만 검토 · 작업·연하·언어 미시행');
+  if(ids.includes('rsv')||ids.includes('other_droplet')) L.push((ids.includes('rsv')?'RSV':'기타 비말주의')+': 격리 중 병실PT만 검토 · 작업·연하·언어 미시행'+(ids.includes('rsv')?' · 격리 안 함은 발열 없으면 치료실 독립 공간':''));
   if(ids.some(i=>['flu','covid','other_droplet','rsv'].includes(i))) L.push('이동 중 환자 마스크 착용 · 마스크 벗는 과제(연하 등)는 독립 공간에서 진행');
   if(ids.includes('cdiff')||ids.includes('rota_noro')) L.push((ids.includes('cdiff')?'CDI':'로타·노로')+': 치료실은 물·비누 손위생과 접촉면·장비 소독으로 운영');
   if(ids.includes('vre')) L.push(state.admit==='other'?'VRE(타과 입원): PT는 병실PT · 작업·연하·언어는 치료실(독립 공간)':'VRE(RH 입원): PT 111 우선(운동치료실 문의·컨펌) · OT·ST·SW 독립 치료실');
@@ -2016,7 +2039,7 @@ function nurseResultHTML(decision, diseases, diseaseLabel, tbBanner, cdiffBanner
   }
   const holdLine = decision.status==='HOLD' ? holdInfoHTML() : '';
   const maskOff = (decision.status==='CONDITIONAL' && ids.some(i=>['flu','covid','other_droplet','rsv'].includes(i)) && !respNofever(ids).length) ? `<div class="desc" style="margin-top:6px;">ℹ 연하·호흡치료도 치료실 가능(마스크를 벗는 과제는 치료실에서 독립 공간으로 진행)</div>` : '';
-  const rsvFacial = ids.includes('rsv') ? `<div class="desc" style="margin-top:6px;">ℹ RSV 비말+접촉주의. 격리 중 병실PT만. 에어로졸 발생 처치(호흡재활·기침 유발 등)는 KF94 이상 마스크·안면보호구</div>` : '';
+  const rsvFacial = ids.includes('rsv') ? `<div class="desc" style="margin-top:6px;">ℹ RSV 비말+접촉주의. ${(state.phase||{}).rsv==='iso'?'격리 중 병실PT만.':'격리 안 함 — 발열 없으면 치료실 독립 공간, 발열 시 보류.'} 에어로졸 발생 처치(호흡재활·기침 유발 등)는 KF94 이상 마스크·안면보호구</div>` : '';
   const open = !!state.expandedTreat.nurseFull;
   const nurseCdiffNote = cdiffBanner ? `<div class="info-note"><b>ℹ C. difficile</b> 아포 형성 — 알코올 손소독만으로는 제거되지 않습니다(물·비누 손위생).</div>` : '';
   return `
@@ -2581,6 +2604,7 @@ if('serviceWorker' in navigator){
 </html>
 
 
+<!-- 2.17: RSV 격리 여부·발열 단계(격리 중 병실PT만 / 비격리·무열 치료실 독립 공간 / 비격리·발열 보류), COVID 무증상은 검사일 기준 (Matt 결정 2026-12-17). -->
 <!-- 2.16: COVID-19 = Influenza와 동일 단계(발현 3일 미시행·4일째+ 발열 미시행·무열 PT 병실PT/OT·ST 독립 공간/연하 해제 후), 기타 비말주의 = 격리 중 병실PT만·OT·ST·SW 미시행 (Matt 결정 2026-12-17). 중앙 호흡기 바이러스·CDI·RSV 지침 보호구·소독 문구. -->
 <!-- 2.15: Influenza 증상 발현 3일 이내 미시행, 4일째 이후 발열(37.5℃↑) 미시행 / 발열 없음 PT 병실PT·OT·ST 독립 공간·연하 격리해제 후 (Matt 결정 2026-12-16). -->
 <!-- 2.14: 복수 질환 치료 장소 문장 통합 정리(덜 제한적 질환의 치료실 가능 문장 제외, VRE RH PT 111 우선 일관), 2단계 「해당 질환 모두 선택」 안내. -->
